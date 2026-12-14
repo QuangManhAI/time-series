@@ -1,33 +1,26 @@
-# src — Core Modules (SoC Layers)
+# src — Shared Repository Utilities (Multi-Track Core)
 
-- **Motivation/Background**: Separation of Concerns keeps data, models,
-  training, evaluation, experiments, and utilities decoupled so each layer can
-  be developed, tested, and audited independently.
-- **Purpose**: Document the layer layout and the rule that training runs only
-  from scripts — never from notebooks.
-- **Overview Pipeline**: `src/data` → `src/models` → `src/training` →
-  `src/eval`; `src/experiments` orchestrates; `src/utils` shared helpers.
-- **Detailed Plan**: one section per layer with its responsibility and links.
-- **References**: `agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`,
-  `agents/rules/LOGGING_CHECKPOINT_RULES.md`.
+- **Motivation/Background**: In the Archetype B Multi-Track layout, each lab (`labs/lab*/`) owns its own self-contained source code, configs, tests, docs, notebooks, and experiments. Root `src/` exists solely for cross-lab shared utilities with zero lab-specific coupling.
+- **Purpose**: Document the role of root `src/` (`src/utils/`) and enforce strict separation from lab-specific implementations.
+- **Overview Pipeline**: Shared helpers (`src/utils/`) → imported cleanly by `labs/lab*/src/` without cross-lab dependencies.
+- **Detailed Plan**: §1 Shared Packages; §2 Engineering Rules.
+- **References**: `agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`, `agents/rules/LOGGING_CHECKPOINT_RULES.md`, `docs/DESIGN.md`, `data/README.md`.
+- **Created**: 2026-07-25T00:00:00+07:00
+- **Last Updated**: 2026-12-14T21:55:00+07:00
 
 ---
 
-## Layers
+## 1. Shared Packages
 
-| Package | Responsibility | Phase doc |
+| Package | Responsibility | Notes |
 |---|---|---|
-| [src/data](data/README.md) | Loading, transforms, dataloaders, statistics | `agents/phases/DATA_PREP.md` |
-| [src/models](models/README.md) | Model builders, freeze/unfreeze strategies | `agents/phases/MODEL.md` |
-| [src/training](training/README.md) | Training loop, full-state checkpoints, CLI entry points | `agents/phases/TRAINING_INFO.md` |
-| [src/eval](eval/README.md) | Metrics, confusion matrices, evaluation scripts | `agents/phases/EVAL.md` |
-| [src/experiments](experiments/README.md) | Long-running experiment scripts | `agents/phases/*` |
-| [src/utils](utils/README.md) | run_logger, checkpoint_utils, shared helpers | — |
+| [src/utils](utils/README.md) | Deterministic seeding, run logger, forecast metrics (`MAE`, `RMSE`, `MAPE`, `SMAPE`, `MASE`), Medallion path helpers | Zero lab-specific logic |
 
-## Rules
+---
 
-- **Training happens only in scripts** — notebooks load artifacts and analyze.
-- Every script must pass a smoke test before a real run
-  ([agents/templates/SMOKE_TEST_CHECKLIST.md](../../agents/templates/SMOKE_TEST_CHECKLIST.md)).
-- Checkpoint/logging format follows
-  [agents/rules/LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md).
+## 2. Rules
+
+- **No Lab Logic in Root `src/`:** All lab-specific preprocessing, EDA, ML, and DL forecasting scripts live in `labs/lab*/src/`.
+- **Training happens only in scripts** — notebooks under `labs/lab*/notebooks/` only load artifacts and analyze.
+- Every script must pass a smoke test before a real run ([agents/templates/SMOKE_TEST_CHECKLIST.md](../agents/templates/SMOKE_TEST_CHECKLIST.md)).
+- Checkpoint/logging format follows [agents/rules/LOGGING_CHECKPOINT_RULES.md](../agents/rules/LOGGING_CHECKPOINT_RULES.md).

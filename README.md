@@ -1,132 +1,77 @@
-# [PROJECT_NAME]
+# Time Series Analysis & Forecasting — Multi-Track & Medallion Repository
 
-- **Motivation/Background**: Built from **Project_template** — a modular, spec-first, reproducible project template supporting software, data, ML/DL, reinforcement learning, and research projects with disciplined AI-assisted engineering.
-- **Purpose**: Serve as the central project overview, problem statement, architecture map, installation/test manual, empirical results showcase, and roadmap.
-- **Overview Pipeline**: Define (`docs/DEFINE.md`) → Design (`docs/DESIGN.md`) → MVP First → Iterative Build (`Describe → Generate → Review → Run → Test → Refactor → Commit`) → Verified Evaluation & Reporting.
-- **Detailed Plan**: §1 Overview & Problem Statement; §2 Main Features; §3 System Architecture; §4 Folder Structure; §5 Installation, Run & Test; §6 Example Input / Output; §7 Results; §8 Limitations; §9 Future Improvements; §10 Governance & AI Usage Logs.
-- **References**: `docs/DEFINE.md`, `docs/DESIGN.md`, `agents/rules/`, `docs/AI-Human-logs/`, `pyproject.toml`.
-- **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-12-09T16:00:00+07:00
+- **Motivation/Background**: Built from **Project_template** using the **Multi-Track / Feature-Modular** lab layout combined with a **Medallion (`bronze / silver / gold`)** data lakehouse so Labs 1–4 can be developed, tested, and analyzed independently without temporal data leakage or code tangling.
+- **Purpose**: Central project overview, problem statement, 4-lab track index, Medallion data architecture, installation/test manual, and empirical results hub.
+- **Instructor:** PhD Nguyễn Thị Khánh Tiên (`tienntk@ukr.net` / `tienntk@ut.edu.vn`)
+- **References**: `docs/DEFINE.md`, `docs/DESIGN.md`, `data/README.md`, `docs/assignments/`, `docs/AI-Human-logs/`, `agents/rules/`.
+- **Created**: 2026-12-14T21:55:00+07:00
+- **Last Updated**: 2026-12-14T21:55:00+07:00
 
 ---
 
 ## 1. Project Overview & Problem Statement
 
-- **Project Summary:** `[1–2 sentence summary of what this project does and who uses it — aligned with docs/DEFINE.md.]`
-- **Problem Statement:** `[Describe the problem being solved, why current solutions fall short, and the measurable success criteria.]`
-- **Target Users:** `[Primary users, graders, or downstream systems.]`
+- **Project Summary:** A structured Python + Statsmodels + Scikit-learn + XGBoost + PyTorch workspace covering all 4 practical labs of the Time Series course—progressing from Time Series Foundations & CRISP-DM pipeline setup (Lab 1), to ACF/PACF, White Noise, STL Decomposition, Data Quality, & Visualization (Lab 2), Supervised Lag Engineering & XGBoost on `AEP_hourly.csv` (Lab 3), and Multivariate Electricity Load + Weather Forecasting with VAR, XGBoost, LSTM, and Walk-forward Backtesting (Lab 4).
+- **Problem Statement:** Time series projects easily suffer from temporal leakage (shuffled splits or fitting scalers on test data), inconsistent timestamp/timezone hygiene, and tangled single-script notebooks. This repository enforces a **Bronze → Silver → Gold** Medallion data flow paired with isolated lab tracks (`labs/lab*`), 5W1H result reporting, and automated smoke tests.
 
 ---
 
-## 2. Main Features
+## 2. Main Features & 4-Lab Tracks
 
-- **Spec-First Workflow (No Vibe Coding):** Pre-code specification contract via [docs/DEFINE.md](docs/DEFINE.md) and [docs/DESIGN.md](docs/DESIGN.md) before writing implementation code.
-- **MVP-First Execution:** Prioritize a verified end-to-end Minimal Viable Product before tuning, ablations, or UI polish.
-- **Modular Package Architecture:** Decoupled source packages (`src/`), isolated per-experiment outputs (`experiments/<experiment>/`), and automated tests (`tests/`).
-- **Reproducible Runs & Checkpointing:** Script-driven runs with full-state checkpointing and logs per [agents/rules/LOGGING_CHECKPOINT_RULES.md](agents/rules/LOGGING_CHECKPOINT_RULES.md) (notebooks remain analysis/demo only).
-- **5W1H Empirical Context & AI Accountability:** Verified metric reporting ([agents/rules/RESULTS_REPORTING.md](agents/rules/RESULTS_REPORTING.md)) and per-contributor AI usage tracking ([docs/AI-Human-logs/](docs/AI-Human-logs/README.md)).
+| Track | Folder | Topic | Datasets & Methods | Assignment PDF |
+| :--- | :--- | :--- | :--- | :--- |
+| **Lab 1** | [`labs/lab1_ts_foundations/`](labs/lab1_ts_foundations/README.md) | Tổng quan & Nền tảng Chuỗi thời gian | Starter TS · 7-step CRISP-DM TS pipeline, Timestamp hygiene, Bronze → Silver → Gold setup | [Lab1_Chapter1_Overview.pdf](docs/assignments/Lab1_Chapter1_Overview.pdf) |
+| **Lab 2** | [`labs/lab2_ts_exploration/`](labs/lab2_ts_exploration/README.md) | Khám phá đặc tính & Chất lượng dữ liệu | `AirPassengers`, `Daily-Min-Temperatures.csv` · ACF/PACF (40 lags), White Noise, STL/Classical Decomposition, Missing/Outliers, Heatmaps | [Lab2_Chapter2_Exploration.pdf](docs/assignments/Lab2_Chapter2_Exploration.pdf) |
+| **Lab 3** | [`labs/lab3_ml_forecasting/`](labs/lab3_ml_forecasting/README.md) | Dự đoán Chuỗi thời gian với ML | `AEP_hourly.csv` (Hourly Energy Consumption) · Lag features, XGBoost Regressor, Rolling stats, `TimeSeriesSplit`, RF & Linear Reg comparison | [Lab3_ML_Models.pdf](docs/assignments/Lab3_ML_Models.pdf) |
+| **Lab 4** | [`labs/lab4_multivariate_forecasting/`](labs/lab4_multivariate_forecasting/README.md) | Multivariate Forecasting & Backtesting | UCI Electricity Load + Weather (`load, temp, humidity, wind`), `METR-LA` / `PEMS-BAY` · VAR, XGBoost, LSTM, Walk-forward Validation | [Lab4_Multivariate_Forecasting.pdf](docs/assignments/Lab4_Multivariate_Forecasting.pdf) |
 
 ---
 
-## 3. System Architecture
-
-Update this diagram to reflect your system in [docs/DESIGN.md](docs/DESIGN.md):
+## 3. System & Medallion Architecture
 
 ```mermaid
 flowchart LR
-    subgraph DATA["Data / Input Layer (src/data)"]
-        A1["ingest / transforms"] --> A2["dataloader / validation"]
-    end
+    GOV["agents/ (Constitutional Rules & Templates)"]
+    SPECS["docs/ (DEFINE.md, DESIGN.md, assignments/, AI-Human-logs/)"]
+    UTILS["src/utils/ (Shared Seeding, Logging, Metrics Helpers)"]
+    DATA["data/ Medallion Lakehouse\nbronze/ → silver/ → gold/"]
+    LABS["labs/lab{1..4}_*/ (Isolated src/, tests/, configs/, experiments/)"]
 
-    subgraph MODEL["Core / Model Layer (src/models)"]
-        B1["core logic / model / agent"]
-    end
-
-    subgraph TRAIN["Execution / Training Layer (src/training) — scripts only"]
-        C1["CLI entry point"]
-        C2["loop + full-state checkpoints + resume"]
-        C3["run_logger (logs + JSONL)"]
-    end
-
-    subgraph EVAL["Evaluation Layer (src/eval)"]
-        D1["evaluate / verify"]
-    end
-
-    subgraph EXP["Experiment Layer (src/experiments)"]
-        E1["experiment runners + analysis"]
-    end
-
-    subgraph OUT["Artifacts (experiments/<experiment>/)"]
-        F1["<experiment>/runs/<ts>_<run>/ checkpoints + logs + metrics"]
-        F2["<experiment>/results/ (JSON, NPZ) + plots/"]
-    end
-
-    subgraph NB["Analysis (notebooks/) — demos & viz only"]
-        G1["<analysis>.ipynb"]
-    end
-
-    A2 --> B1 --> C1 --> C2 --> C3
-    C1 -->|"best/last checkpoints"| F1
-    C2 -->|"history JSONL + config"| F1
-    E1 -->|"loads checkpoints"| F1
-    E1 -->|"artifacts"| F2
-    D1 -->|"test metrics"| F2
-    NB -->|"reads artifacts"| F1
-    NB -->|"reads artifacts"| F2
-    NB -->|"references"| GOV["agents/ (constitutional rules)"]
+    GOV --> LABS
+    SPECS --> LABS
+    UTILS --> LABS
+    DATA --> LABS
 ```
 
 ---
 
 ## 4. Folder Structure
 
-The template supports **Single-Track** (default layout below) and **Multi-Track / Feature-Modular** layouts — see [agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md](agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md):
-
 ```text
-[PROJECT_NAME]/
-├── agents/                    # Constitutional AI Governance (immutable rules & templates)
-│   ├── README.md              # Governance navigation guide
-│   ├── rules/                 # Binding standards (AGENT_AI, CODEBASE_AUDIT, MD, etc.)
-│   └── templates/             # Reusable skeletons (AI_USAGE_LOG, BUG, EXP, PHASE, etc.)
-│
-├── docs/                      # Evolving Project Specs, Design & Memory
-│   ├── README.md              # Master research & docs index
-│   ├── DEFINE.md              # Pre-code Gate 1: problem, users, I/O, constraints, eval criteria
-│   ├── DESIGN.md              # Pre-code Gate 2: architecture, modules, data flow, APIs, risks
-│   ├── shared/                # Universal SOPs (HOW_TO_SETUP_AI_AGENT, HANDOFF_TEMPLATE)
-│   ├── phases/                # Milestone & phase specifications
-│   ├── progress/              # Live phase status tracking (*_STATUS.md)
-│   ├── experiments/           # Experiment hypotheses and comparative writeups
-│   ├── bugs/                  # Debug intake & root-cause reports (BUG_*.md)
-│   ├── AI-Human-logs/         # Per-contributor AI usage & modification accountability logs
-│   └── references/            # Reusable technical guides (Git, Optuna, ML pipeline, etc.)
-│
-├── configs/                   # Configuration files (YAML)
-│   └── config.yaml.example    # Configuration skeleton
-│
-├── data/                      # Dataset / input assets (ignored in git)
-│   ├── raw/                   # Immutable raw inputs (never written by scripts)
-│   └── processed/             # Cleaned splits and extracted features
-│
-├── src/                       # Maintained Python packages (adapt layers to your domain)
-│   ├── data/                  # Loading, transforms, validation
-│   ├── models/                # Core logic, neural nets, or domain models
-│   ├── training/              # Script-only training / execution entry points
-│   ├── eval/                  # Evaluation metrics & benchmark tables
-│   ├── experiments/           # Experiment & ablation runners
-│   └── utils/                 # Logging, checkpoints, telemetry
-│
-├── notebooks/                 # Exploratory analysis & demo notebooks (NEVER train)
-│
-├── experiments/               # Per-experiment runtime outputs (example/ shows the layout)
-│   └── <experiment>/          # e.g. example/ (runs/, results/, plots/, checkpoints/)
-│       ├── runs/<ts>_<run>/   # checkpoints/ logs/ metrics/ tensorboard/
-│       └── results/           # Consolidated metrics & export plots
-│
-├── requirements/              # Multi-tier dependency specs (base.txt, dev.txt)
-├── requirements.txt           # Unified dependency proxy (-r requirements/dev.txt)
-├── pyproject.toml             # Build system & package discovery config
-└── tests/                     # Unit and integration test suite
+time-series/
+├── agents/                            # Immutable governance rules & document templates
+├── data/                              # Medallion data lakehouse (local data files gitignored)
+│   ├── README.md                      # Bronze → Silver → Gold contracts & anti-leakage rules
+│   ├── bronze/                        # Immutable raw landing datasets
+│   ├── silver/                        # Cleaned, UTC/ISO-normalized, resampled series
+│   └── gold/                          # Feature-engineered, scaled, chronological splits
+├── docs/
+│   ├── README.md                      # Master docs index
+│   ├── DEFINE.md                      # Course-wide problem, I/O, constraints, eval criteria
+│   ├── DESIGN.md                      # Multi-Track + Medallion architecture, APIs, roadmap
+│   ├── assignments/                   # Original slide & exercise PDFs (Labs 1–4)
+│   ├── AI-Human-logs/                 # Per-contributor AI usage accountability logs
+│   ├── references/                    # Tool guides, API recipes, & Git/CI SOPs
+│   └── shared/                        # Agent setup SOP & handoff template
+├── labs/                              # Multi-Track self-contained lab units
+│   ├── lab1_ts_foundations/           # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
+│   ├── lab2_ts_exploration/           # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
+│   ├── lab3_ml_forecasting/           # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
+│   └── lab4_multivariate_forecasting/ # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
+├── src/                               # Shared repository utilities (src/utils/)
+├── requirements/                      # Dependency specs (pandas, statsmodels, xgboost, torch)
+├── pyproject.toml                     # Editable packaging discovering src* and labs*
+└── tests/                             # Global repository smoke tests (tests/test_smoke.py)
 ```
 
 ---
@@ -137,72 +82,39 @@ The template supports **Single-Track** (default layout below) and **Multi-Track 
 ```bash
 # 1. Create and activate virtual environment
 python -m venv .venv
-.\.venv\Scripts\activate      # Windows (use: source .venv/bin/activate on Linux/macOS)
+.\.venv\Scripts\activate      # Windows (source .venv/bin/activate on Linux/macOS)
 
-# 2. Install dependencies and package in editable mode
+# 2. Install dependencies & editable package
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 pip install -e .
-
-# Optional: NVIDIA GPU Workstations (CUDA wheels)
-# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
 ```
 
-### Run (MVP / Main Entry Point)
+### Run & Verify
 ```bash
-# Replace with your project's actual entry point from docs/DESIGN.md
-python -m src.<module> --config configs/config.yaml
-```
-
-### Test & Lint Verification
-```bash
+# Repository-wide smoke tests
 pytest tests/ -v -m "not gpu"
-ruff check src tests
-python -c "import src; print('Package import verified!')"
+
+# Lab-specific tests (run independently per lab)
+pytest labs/lab1_ts_foundations/tests -v
+pytest labs/lab2_ts_exploration/tests -v
+pytest labs/lab3_ml_forecasting/tests -v
+pytest labs/lab4_multivariate_forecasting/tests -v
+
+# Linter & package import check
+ruff check src labs tests
+python -c "import src, labs; print('Multi-track imports verified!')"
 ```
 
 ---
 
-## 6. Example Input / Output
+## 6. Results (5W1H Summary)
 
-Provide a concrete minimal example showing what goes in and what comes out:
+Populate as each lab milestone completes per [agents/rules/RESULTS_REPORTING.md](agents/rules/RESULTS_REPORTING.md):
 
-- **Example Input:**
-  ```text
-  [e.g., command, config snippet, sample JSON/CSV row, or environment state]
-  ```
-- **Example Output:**
-  ```text
-  [e.g., predicted label/action, generated JSON artifact, exit summary, or figure path]
-  ```
-
----
-
-## 7. Results
-
-Summarize verified results with **5W1H context** ([agents/rules/RESULTS_REPORTING.md](agents/rules/RESULTS_REPORTING.md)) — never report bare numbers without split, seed, checkpoint/version, and command:
-
-| Variant / Milestone | Primary Metric | Secondary Metric | Notes / Artifact Path |
-| :--- | :---: | :---: | :--- |
-| Baseline / MVP | `[TBD]` | `[TBD]` | `experiments/<experiment>/results/...` |
-| Final / Proposed | `[TBD]` | `[TBD]` | `experiments/<experiment>/results/...` |
-
----
-
-## 8. Limitations
-
-- `[Known edge cases, dataset/environment assumptions, hardware constraints, or scope excluded in docs/DEFINE.md.]`
-
----
-
-## 9. Future Improvements
-
-- `[Post-MVP enhancements, scalability upgrades, extra baselines, or deployment work.]`
-
----
-
-## 10. Governance & AI Usage Logs
-
-- **AI Workflow Rules:** [agents/rules/AGENT_AI.md](agents/rules/AGENT_AI.md) (`AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT → MERGE`, plus `Describe → Generate → Review → Run → Test → Refactor → Commit`).
-- **Agent Setup & Prompting SOP:** [docs/shared/HOW_TO_SETUP_AI_AGENT.md](docs/shared/HOW_TO_SETUP_AI_AGENT.md).
-- **Per-Contributor AI Usage Logs:** Document tools used, prompts, AI outputs, human edits, and validation methods in [docs/AI-Human-logs/](docs/AI-Human-logs/README.md).
+| Lab Track | Dataset | Models / Methods | Key Metrics | Artifact Path |
+| :--- | :--- | :--- | :---: | :--- |
+| Lab 1 | Starter Time Series | Medallion Pipeline & Baseline Diagnostics | `TBD` | `labs/lab1_ts_foundations/experiments/` |
+| Lab 2 | `AirPassengers` / `Daily-Min-Temperatures` | ACF/PACF, White Noise, STL/Classical Decomp | `TBD` | `labs/lab2_ts_exploration/experiments/` |
+| Lab 3 | `AEP_hourly.csv` | XGBoost vs. Linear Regression / Random Forest | `TBD` | `labs/lab3_ml_forecasting/experiments/` |
+| Lab 4 | UCI Electricity Load + Weather (`METR-LA` Adv.) | VAR vs. XGBoost vs. LSTM (`RMSE`, `MAE`, `MAPE`) | `TBD` | `labs/lab4_multivariate_forecasting/experiments/` |

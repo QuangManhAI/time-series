@@ -1,19 +1,30 @@
-"""Smoke tests: verify the project skeleton imports and the layout is intact.
-
-These pass out of the box right after bootstrapping — they are the first
-line of defense that a fresh checkout is wired correctly.
-"""
+"""Smoke tests: verify the project skeleton imports, Medallion data layout, multi-track labs, and governance isolation."""
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
+LAB_TRACKS = (
+    "labs/lab1_ts_foundations",
+    "labs/lab2_ts_exploration",
+    "labs/lab3_ml_forecasting",
+    "labs/lab4_multivariate_forecasting",
+)
+
+ASSIGNMENT_PDFS = (
+    "docs/assignments/Lab1_Chapter1_Overview.pdf",
+    "docs/assignments/Lab2_Chapter2_Exploration.pdf",
+    "docs/assignments/Lab3_ML_Models.pdf",
+    "docs/assignments/Lab4_Multivariate_Forecasting.pdf",
+)
+
 
 def test_src_packages_importable():
-    import src.data  # noqa: F401
-    import src.eval  # noqa: F401
-    import src.experiments  # noqa: F401
-    import src.models  # noqa: F401
-    import src.training  # noqa: F401
+    import labs  # noqa: F401
+    import labs.lab1_ts_foundations  # noqa: F401
+    import labs.lab2_ts_exploration  # noqa: F401
+    import labs.lab3_ml_forecasting  # noqa: F401
+    import labs.lab4_multivariate_forecasting  # noqa: F401
+    import src  # noqa: F401
     import src.utils  # noqa: F401
 
 
@@ -21,6 +32,23 @@ def test_core_directories_exist():
     for rel in (
         "agents/rules",
         "agents/templates",
+        "data/bronze",
+        "data/silver",
+        "data/gold",
+        "docs/assignments",
+        "docs/AI-Human-logs",
+        "docs/references",
+        "docs/shared",
+        "labs",
+        "requirements",
+        "src/utils",
+        "tests",
+    ):
+        assert (PROJECT_ROOT / rel).is_dir(), f"missing directory: {rel}"
+
+    removed_archetype_a_dirs = (
+        "notebooks",
+        "experiments",
         "configs",
         "data/raw",
         "data/processed",
@@ -29,17 +57,35 @@ def test_core_directories_exist():
         "docs/progress",
         "docs/experiments",
         "docs/bugs",
-        "docs/references",
-        "docs/shared",
-        "notebooks",
-        "experiments/example/runs",
-        "experiments/example/results",
-        "experiments/example/plots",
-        "experiments/example/checkpoints",
-        "requirements",
-        "tests",
-    ):
-        assert (PROJECT_ROOT / rel).is_dir(), f"missing directory: {rel}"
+        "src/data",
+        "src/models",
+        "src/training",
+        "src/eval",
+        "src/experiments",
+    )
+    for rel in removed_archetype_a_dirs:
+        assert not (PROJECT_ROOT / rel).exists(), f"stale Archetype A directory must not exist: {rel}"
+
+
+def test_multi_track_labs_layout():
+    for lab in LAB_TRACKS:
+        lab_dir = PROJECT_ROOT / lab
+        assert (lab_dir / "README.md").is_file(), f"missing lab README: {lab}"
+        for sub in (
+            "src",
+            "tests",
+            "configs",
+            "notebooks",
+            "docs/phases",
+            "docs/progress",
+            "docs/experiments",
+            "docs/bugs",
+            "experiments/example/runs",
+            "experiments/example/results",
+            "experiments/example/plots",
+            "experiments/example/checkpoints",
+        ):
+            assert (lab_dir / sub).is_dir(), f"missing lab dir: {lab}/{sub}"
 
 
 def test_constitutional_agents_isolation():
@@ -67,9 +113,13 @@ def test_constitutional_agents_isolation():
         assert not (agents_dir / f).exists(), f"mutable file '{f}' must be under docs/, not agents/"
 
 
-def test_documentation_files_exist():
-    for rel in (
+def test_documentation_and_assignments_exist():
+    required_files = [
         "agents/README.md",
+        "data/README.md",
+        "data/bronze/.gitkeep",
+        "data/silver/.gitkeep",
+        "data/gold/.gitkeep",
         "docs/README.md",
         "docs/DEFINE.md",
         "docs/DESIGN.md",
@@ -95,5 +145,8 @@ def test_documentation_files_exist():
         "requirements/dev.txt",
         "requirements.txt",
         "pyproject.toml",
-    ):
+    ]
+    required_files.extend(ASSIGNMENT_PDFS)
+
+    for rel in required_files:
         assert (PROJECT_ROOT / rel).is_file(), f"missing file: {rel}"

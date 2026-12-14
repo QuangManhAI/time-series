@@ -33,7 +33,7 @@ jobs:
 
       - name: Lint with Ruff
         run: |
-          ruff check src tests
+          ruff check src labs tests
 
       - name: Run test suite
         run: |

@@ -8,28 +8,31 @@ build/
 .eggs/
 .kilo
 
-# Data — raw/processed/external data stays local
-/data/raw/
-/data/processed/
-/data/external/
+# Data — Medallion layers stay local (keep directory scaffolding & README tracked)
+/data/bronze/*
+!/data/bronze/.gitkeep
+/data/silver/*
+!/data/silver/.gitkeep
+/data/gold/*
+!/data/gold/.gitkeep
 /data/*.tar.gz
 /data/*.zip
 /data/*.pt
 /data/*.json
+/data/*.csv
+/data/*.parquet
 
-# Experiment outputs (per-experiment subfolders: experiments/<experiment>/...)
+# Experiment outputs (per-lab experiment subfolders: labs/<lab>/experiments/<experiment>/...)
 # Track plots, results & scripts; ignore heavy weights, run state & DBs
-/experiments/*/checkpoints/*.pt
-!/experiments/*/checkpoints/.gitkeep
-/experiments/*/runs/*
-!/experiments/*/runs/.gitkeep
-# Regenerable binary arrays (feature/probability caches) — scripts rebuild them
-/experiments/*/results/**/*.npz
-# Regenerable model weights (meta-model state dicts) — scripts rebuild them
-/experiments/*/results/**/*.pt
-/experiments/**/tb_logs/
-/experiments/**/*.db
-/experiments/**/*.sqlite
+/labs/*/experiments/*/checkpoints/*.pt
+!/labs/*/experiments/*/checkpoints/.gitkeep
+/labs/*/experiments/*/runs/*
+!/labs/*/experiments/*/runs/.gitkeep
+/labs/*/experiments/*/results/**/*.npz
+/labs/*/experiments/*/results/**/*.pt
+/labs/*/experiments/**/tb_logs/
+/labs/*/experiments/**/*.db
+/labs/*/experiments/**/*.sqlite
 
 # Virtual environment
 .venv/

@@ -3,18 +3,18 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "project-name"
+name = "time-series-course"
 version = "0.1.0"
-description = "Modular project template — spec-first workflow, reproducible scripts, testing, and AI-assisted engineering."
+description = "Time Series Analysis & Forecasting Course (Labs 1-4) — Multi-Track & Medallion Data Architecture."
 readme = "README.md"
 requires-python = ">=3.11, <3.13"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src*", "labs*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "labs"]
 python_files = ["test_*.py"]
 pythonpath = ["."]
 addopts = "-q"
@@ -25,21 +25,10 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-# Frozen one-shot experiment scripts carry legacy lint debt; they are excluded
-# from strict maintained architecture lint checks.
-extend-exclude = [
-    "src/experiments/exp_*.py",
-    "src/experiments/plot_*.py",
-]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
 ignore = ["E501"]
-
-[tool.ruff.lint.per-file-ignores]
-# CLI scripts bootstrap sys.path before importing src.* modules (E402)
-"src/training/*.py" = ["E402"]
-"src/experiments/*.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.12"
