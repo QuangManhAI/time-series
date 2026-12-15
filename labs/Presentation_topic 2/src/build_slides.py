@@ -1,0 +1,238 @@
+"""Render slides/index.html from slides/template.html, the matplotlib figures and the sales results.
+
+Run, in order:
+    .venv/bin/python "labs/Presentation_topic 2/src/sales_forecast.py"   # backtest -> backtest.json
+    .venv/bin/jupyter nbconvert --to notebook --execute --inplace "labs/Presentation_topic 2/notebooks/01_sales_forecasting.ipynb"
+    .venv/bin/python "labs/Presentation_topic 2/src/build_slides.py"     # deck     -> slides/index.html
+
+Charts are the notebook's own outputs: every code cell whose metadata has
+"slide_figs": [name, ...] gives its PNG outputs, in order, as slides/figures/<name>.png.
+
+The output is one self-contained file: figures and fonts are embedded as base64,
+so the deck opens offline. Every number on the slides comes from backtest.json.
+
+Placeholders in the template:
+    {{FONTS}}                 @font-face rules for slides/fonts/*.ttf
+    {{FIG:name}}              slides/figures/name.png as a data URI
+    {{AVG:Method}}            mean MAPE over the 6 test months
+    {{M8:Method}}             MAPE in August 2026
+    {{MON:YYYY-MM:Method}}    MAPE in that month
+    {{MASE:Method}}           mean MASE
+    {{ABL:MAPE|MASE|YYYY-MM}} XGBoost without the holiday flag
+    {{EDA:[neg:]a.b.c|d}}     a value from eda.json (STL, ACF/PACF, AIC, business facts) with d decimals
+    {{CRISP:n}}               the CRISP-DM phase strip with phase n (1-5) highlighted
+    {{CODE:name}}             source of the notebook cell tagged slide_code=name (highlighted)
+    {{OUT:name}}              text output (stdout and result) of that cell
+    plus the scalars listed in scalars().
+"""
+
+from __future__ import annotations
+
+import base64
+import html as htmllib
+import json
+import re
+from pathlib import Path
+
+LAB_DIR = Path(__file__).resolve().parents[1]
+SALES = LAB_DIR / "experiments" / "sales_daily" / "results" / "backtest.json"
+TEMPLATE = LAB_DIR / "slides" / "template.html"
+OUTPUT = LAB_DIR / "slides" / "index.html"
+FIG_DIR = LAB_DIR / "slides" / "figures"
+FONT_DIR = LAB_DIR / "slides" / "fonts"
+NOTEBOOK = LAB_DIR / "notebooks" / "01_sales_forecasting.ipynb"
+WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700, "ExtraBold": 800, "Black": 900}
+
+
+CRISP_PHASES = ["Business Understanding", "Data Understanding", "Data Preparation", "Modeling", "Evaluation"]
+
+
+def vn(x: float, digits: int = 1) -> str:
+    """Vietnamese number format: decimal comma, real minus sign."""
+    return f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
+
+
+def b64(path: Path, mime: str) -> str:
+    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def fonts_css() -> str:
+    rules = []
+    for name, weight in WEIGHTS.items():
+        path = FONT_DIR / f"BeVietnamPro-{name}.ttf"
+        if path.exists():
+            rules.append(
+                f'@font-face {{ font-family: "Be Vietnam Pro"; font-weight: {weight}; font-style: normal; '
+                f'font-display: block; src: url({b64(path, "font/ttf")}) format("truetype"); }}'
+            )
+    return "\n".join(rules)
+
+
+def scalars(s: dict) -> dict:
+    dow = s["dow_index"]
+    models = [m for m in s["summary"] if m != "Store forecast"]
+    beat = sum(1 for m in models if s["summary"][m]["MASE"] < 1)
+    return {
+        "N_DAYS": str(s["n_days"]),
+        "GROWTH": vn(s["growth_2026_vs_2025_pct"]),
+        "DOW_RATIO": vn(dow[6] / dow[0]),
+        "BEAT": str(beat),
+        "N_MODELS": str(len(models)),
+        "BP_DAYS": str(s["store_fc_equals_bp_days"]),
+        "FC_DAYS": str(s["store_fc_days"]),
+    }
+
+
+PY_TOKENS = re.compile(
+    r"(?P<cm>#[^\n]*)"
+    r"|(?P<st>[rfb]?\"(?:[^\"\\\n]|\\.)*\"|[rfb]?'(?:[^'\\\n]|\\.)*')"
+    r"|(?P<kw>\b(?:for|in|import|from|as|def|return|if|else|elif|lambda|True|False|None|and|or|not|with)\b)"
+    r"|(?P<fn>\b[A-Za-z_]\w*(?=\())"
+    r"|(?P<nu>\b\d+(?:\.\d+)?\b)"
+)
+
+
+def highlight(src: str) -> str:
+    """Tiny Python highlighter: comments, strings, keywords, calls, numbers."""
+    out, pos = [], 0
+    for m in PY_TOKENS.finditer(src):
+        out.append(htmllib.escape(src[pos:m.start()], quote=False))
+        out.append(f'<span class="{m.lastgroup}">{htmllib.escape(m.group(), quote=False)}</span>')
+        pos = m.end()
+    out.append(htmllib.escape(src[pos:], quote=False))
+    return "".join(out)
+
+
+def highlight_blocks(page: str) -> str:
+    """Highlight every <pre class="code"> block (its text is HTML-escaped Python)."""
+    return re.sub(r'(<pre class="code">)(.*?)(</pre>)',
+                  lambda m: m.group(1) + highlight(htmllib.unescape(m.group(2))) + m.group(3), page, flags=re.S)
+
+
+def notebook_cells_text() -> dict:
+    """Source and text output of the notebook cells tagged with slide_code."""
+    nb = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    cells = {}
+    for cell in nb["cells"]:
+        name = cell.get("metadata", {}).get("slide_code")
+        if not name:
+            continue
+        text = []
+        for o in cell.get("outputs", []):
+            if o.get("output_type") == "stream" and o.get("name") == "stdout":
+                text.append("".join(o["text"]))
+            elif o.get("output_type") == "execute_result":
+                text.append("".join(o["data"].get("text/plain", "")))
+        if not cell.get("outputs"):
+            raise ValueError(f"cell {name} has no output; run the notebook first")
+        cells[name] = {"code": "".join(cell["source"]), "out": "\n".join(t.rstrip("\n") for t in text)}
+    return cells
+
+
+def export_notebook_figures() -> None:
+    """Copy the PNG outputs of the tagged notebook cells to slides/figures/."""
+    nb = json.loads(NOTEBOOK.read_text())
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    for cell in nb["cells"]:
+        names = cell.get("metadata", {}).get("slide_figs")
+        if not names:
+            continue
+        pngs = [o["data"]["image/png"] for o in cell.get("outputs", []) if "image/png" in o.get("data", {})]
+        if len(pngs) != len(names):
+            raise ValueError(f"cell for {names} has {len(pngs)} images; run the notebook first")
+        for name, png in zip(names, pngs):
+            (FIG_DIR / f"{name}.png").write_bytes(base64.b64decode(png))
+
+
+def tex_svg(expr: str, size: int, inline: bool = False) -> str:
+    """Render a LaTeX expression (matplotlib mathtext, Computer Modern) to inline SVG paths."""
+    import io
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    with plt.rc_context({"mathtext.fontset": "cm", "svg.fonttype": "path", "font.size": size}):
+        fig = plt.figure()
+        fig.text(0, 0, f"${expr}$", color="#14161A")
+        buf = io.StringIO()
+        fig.savefig(buf, format="svg", bbox_inches="tight", pad_inches=0.02, transparent=True)
+        plt.close(fig)
+    svg = buf.getvalue()
+    svg = svg[svg.index("<svg"):]
+    svg = re.sub(r'<metadata>.*?</metadata>', "", svg, flags=re.S)
+    svg = re.sub(r'<g id="patch_\d+">.*?</g>', "", svg, flags=re.S)  # drop the figure background
+    w = float(re.search(r'width="([\d.]+)pt"', svg).group(1))
+    h = float(re.search(r'height="([\d.]+)pt"', svg).group(1))
+    size_attr = f'width="{w * 4 / 3:.0f}" height="{h * 4 / 3:.0f}" role="img" aria-label="{htmllib.escape(expr)}"'
+    svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', lambda _: size_attr, svg, count=1)
+    svg = re.sub(r"#14161a", "currentColor", svg, flags=re.I)  # follow the surrounding text colour
+    return f'<span class="tex{" i" if inline else ""}">{svg}</span>'
+
+
+def render_tex(page: str) -> str:
+    """Replace <tex size="N">latex</tex> (block) and <tex size="N" inline>latex</tex> with SVG."""
+    return re.sub(r'<tex size="(\d+)"( inline)?>(.*?)</tex>',
+                  lambda m: tex_svg(htmllib.unescape(m.group(3)), int(m.group(1)), bool(m.group(2))),
+                  page, flags=re.S)
+
+
+def main() -> None:
+    export_notebook_figures()
+    s = json.loads(SALES.read_text())
+    by_month = {(r["month"], r["method"]): r for r in s["backtest"]}
+    eda = json.loads((SALES.parent / "eda.json").read_text())
+    html = TEMPLATE.read_text()
+
+    nb_cells = notebook_cells_text()
+
+    def fill(m: re.Match) -> str:
+        key = m.group(1)
+        if key == "FONTS":
+            return fonts_css()
+        kind, _, rest = key.partition(":")
+        if kind == "FIG":
+            return b64(FIG_DIR / f"{rest}.png", "image/png")
+        if kind == "AVG":
+            return vn(s["summary"][rest]["MAPE"])
+        if kind == "MASE":
+            return vn(s["summary"][rest]["MASE"], 2)
+        if kind == "ABL":  # XGBoost without the holiday flag: MAPE, MASE or a month
+            abl = s["xgb_no_holiday"]
+            return vn(abl[rest] if rest in ("MAPE", "MASE") else abl["by_month"][rest], 2 if rest == "MASE" else 1)
+        if kind == "CODE":
+            return htmllib.escape(nb_cells[rest]["code"], quote=False)
+        if kind == "OUT":
+            return htmllib.escape(nb_cells[rest]["out"], quote=False)
+        if kind == "CRISP":
+            on = int(rest)
+            chips = "".join(f'<span class="on">{name}</span>' if k == on else f"<span>{name}</span>"
+                            for k, name in enumerate(CRISP_PHASES, 1))
+            return f'<div class="crisp" aria-label="CRISP-DM, bước {on}: {CRISP_PHASES[on - 1]}">{chips}</div>'
+        if kind == "EDA":  # identification facts: "[neg:]key[.sub]|decimals"
+            path, _, digits = rest.partition("|")
+            sign = 1
+            if path.startswith("neg:"):
+                sign, path = -1, path[4:]
+            val = eda
+            for part in path.split("."):
+                val = val[int(part)] if isinstance(val, list) else val[part]
+            return vn(sign * val, int(digits or 1))
+        if kind == "M8":
+            return vn(by_month[("2026-08", rest)]["MAPE"])
+        if kind == "MON":
+            month, _, method = rest.partition(":")
+            return vn(by_month[(month, method)]["MAPE"])
+        return scalars(s)[key]
+
+    html = render_tex(html)
+    html = re.sub(r"\{\{([^}]+)\}\}", fill, html)
+    html = highlight_blocks(html)
+    if "{{" in html:
+        raise ValueError("unfilled placeholder left in the deck")
+    OUTPUT.write_text(html)
+    print(f"Wrote {OUTPUT} ({OUTPUT.stat().st_size / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()

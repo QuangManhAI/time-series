@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Các phương pháp dự báo thống kê: Từ Naive đến ARIMA và SARIMA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;1,400&display=swap">
+<style>
+:root {
+  --ink: #0F1D36;
+  --ink-2: #44506A;
+  --ink-3: #5F6B82;
+  --paper: #F2F4F7;
+  --paper-2: #E4E8EF;
+  --rule: #CCD3DE;
+  --data: #2F6DB5;
+  --fc: #D9632B;
+  --fc-text: #B04A18;
+  --night: #0F1D36;
+  --night-2: #1B2C4D;
+  --on-night: #EEF1F6;
+  --on-night-2: #B7C2D6;
+  --fc-night: #F29A62;
+  --sans: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  --math: 'STIX Two Text', 'Times New Roman', serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0A1426; overflow: hidden; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+::selection { background: #F7D3BF; color: var(--ink); }
+
+.deck { position: fixed; inset: 0; overflow: hidden; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; transform: translate(-50%, -50%); }
+
+.slide {
+  position: absolute; inset: 0; padding: 112px 128px 120px;
+  background: var(--paper);
+  background-image:
+    linear-gradient(to right, rgba(15,29,54,0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15,29,54,0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  display: flex; flex-direction: column;
+  visibility: hidden; opacity: 0;
+  transition: opacity 0.45s var(--ease), visibility 0s linear 0.45s;
+}
+.slide.active { visibility: visible; opacity: 1; transition: opacity 0.45s var(--ease); }
+.slide.night { background: var(--night); background-image: none; color: var(--on-night); }
+
+/* Type */
+h1, h2, h3 { font-family: var(--sans); margin: 0; text-wrap: balance; }
+h1 { font-size: 92px; font-weight: 700; line-height: 1.06; letter-spacing: -0.025em; }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 44px; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.25; margin-bottom: 10px; }
+p { margin: 0; }
+.lead { font-size: 34px; line-height: 1.4; color: var(--ink-2); max-width: 30em; }
+.text { font-size: 28px; line-height: 1.5; color: var(--ink-2); }
+.note { font-size: 24px; line-height: 1.5; color: var(--ink-3); }
+.night .lead, .night .text { color: var(--on-night-2); }
+.night .note { color: var(--on-night-2); }
+b, strong { color: var(--ink); font-weight: 600; }
+.night b, .night strong { color: var(--on-night); }
+.fc { color: var(--fc-text); }
+.night .fc { color: var(--fc-night); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Math */
+.math { font-family: var(--math); font-size: 44px; line-height: 1.35; color: var(--ink); }
+.math i, .math var { font-style: italic; }
+.math sub, .math sup { font-size: 0.62em; }
+.math .op { padding: 0 0.22em; }
+.math.sm { font-size: 32px; }
+.math.xs { font-size: 28px; }
+.mathbox { align-self: flex-start; border: 2px solid var(--ink); border-radius: 10px; padding: 26px 34px; background: var(--paper); display: inline-block; }
+.mathgloss { font-size: 24px; color: var(--ink-3); margin-top: 14px; }
+
+/* Method track (wayfinding across the five methods) */
+.track { position: absolute; top: 44px; left: 128px; right: 128px; display: flex; gap: 36px; font-size: 22px; font-weight: 500; color: var(--ink-3); }
+.track span { padding-bottom: 6px; border-bottom: 3px solid transparent; }
+.track span.on { color: var(--ink); font-weight: 600; border-bottom: 3px dashed var(--fc); }
+
+.folio { position: absolute; right: 128px; bottom: 52px; font-size: 22px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.night .folio { color: var(--on-night-2); }
+.source { position: absolute; left: 128px; bottom: 52px; width: 1400px; font-size: 22px; color: var(--ink-3); }
+.night .source { color: var(--on-night-2); }
+
+/* Layout helpers */
+.split { display: grid; grid-template-columns: 1fr 820px; gap: 72px; align-items: start; flex: 1; }
+.stack { display: flex; flex-direction: column; gap: 28px; }
+.points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 22px; }
+.points li { font-size: 28px; line-height: 1.45; color: var(--ink-2); padding-left: 40px; position: relative; }
+.points li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 22px; border-top: 3px dashed var(--fc); }
+.night .points li { color: var(--on-night-2); }
+.figure { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 20px 12px; }
+.figure svg { display: block; }
+.figcap { font-size: 22px; color: var(--ink-3); margin-top: 8px; }
+.key { display: flex; gap: 32px; font-size: 22px; color: var(--ink-2); margin-bottom: 18px; flex-wrap: wrap; }
+.key i { display: inline-block; width: 36px; vertical-align: middle; margin-right: 10px; }
+.key .k-hist { border-top: 3px solid #9AA3B2; }
+.key .k-act { border-top: 3px solid var(--data); }
+.key .k-fc { border-top: 4px dashed var(--fc); }
+
+/* Cover */
+.cover { justify-content: space-between; }
+.cover .art { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; }
+.cover .who { font-size: 26px; color: var(--on-night-2); position: relative; }
+.cover h1 { max-width: 1300px; position: relative; }
+.cover .lead { margin-top: 28px; position: relative; color: var(--fc-night); font-weight: 500; }
+
+/* Ladder */
+.ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: end; flex: 1; border-bottom: 2px solid var(--ink); }
+.rung { padding: 0 28px 32px 0; border-left: 2px solid var(--ink); padding-left: 24px; }
+.rung .n { font-size: 24px; font-weight: 600; color: var(--fc-text); font-variant-numeric: tabular-nums; }
+.rung h3 { margin-top: 6px; }
+.rung .assume { font-size: 24px; color: var(--ink-2); line-height: 1.45; }
+.rung .bar { margin-top: 22px; background: var(--paper-2); border-top: 3px solid var(--ink); }
+
+/* Facts column */
+.facts { display: flex; flex-direction: column; gap: 0; border-top: 2px solid var(--ink); }
+.facts > div { padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.facts dt, .facts .k { font-size: 22px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+.facts .v { font-size: 28px; line-height: 1.4; color: var(--ink); }
+
+.hw { display: grid; grid-template-columns: 150px 1fr; row-gap: 10px; align-items: baseline; }
+.hw > span:nth-child(odd) { font-size: 24px; font-weight: 600; color: var(--ink-3); }
+.flowhead { font-size: 24px; font-weight: 600; color: var(--ink-3); margin-top: 40px; }
+/* Three-part ARIMA */
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.parts > div { padding: 26px 32px 28px 0; }
+.parts > div + div { padding-left: 32px; border-left: 1px solid var(--rule); }
+.parts .tag { font-family: var(--math); font-size: 40px; font-style: italic; color: var(--fc-text); margin-bottom: 8px; }
+.flow { display: flex; align-items: stretch; gap: 0; margin-top: 14px; }
+.flow > div { flex: 1; padding: 22px 26px; background: var(--paper-2); border-radius: 10px; }
+.flow > svg { flex: none; align-self: center; }
+.flow .n { font-size: 22px; font-weight: 600; color: var(--fc-text); }
+.flow p { font-size: 24px; line-height: 1.4; color: var(--ink-2); }
+.flow h3 { font-size: 28px; }
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-size: 22px; font-weight: 600; color: var(--ink-3); padding: 14px 18px; border-bottom: 2px solid var(--ink); }
+td { font-size: 26px; padding: 16px 18px; border-bottom: 1px solid var(--rule); color: var(--ink); vertical-align: top; line-height: 1.4; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.best td { background: #FBE6DA; }
+.mbar { display: flex; align-items: center; gap: 14px; }
+.mbar i { display: block; height: 18px; background: var(--ink-3); border-radius: 0 4px 4px 0; }
+tr.best .mbar i { background: var(--fc); }
+.flag { display: inline-block; font-size: 20px; font-weight: 600; color: var(--fc-text); border: 2px solid var(--fc); border-radius: 999px; padding: 1px 12px; margin-left: 12px; vertical-align: 3px; }
+table.wide td { font-size: 28px; padding: 22px 18px; }
+table.wide td:first-child { font-weight: 600; white-space: nowrap; }
+
+/* Night statement */
+.reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 96px; margin: auto 0; }
+.reasons .big { font-size: 64px; font-weight: 700; color: var(--fc-night); line-height: 1.05; font-variant-numeric: tabular-nums; margin-bottom: 10px; letter-spacing: -0.02em; }
+.reasons h3 { color: var(--on-night); }
+.reasons p { font-size: 26px; line-height: 1.5; color: var(--on-night-2); }
+
+/* Motion: forecast lines sweep in, left to right, when their slide arrives */
+.sweep { clip-path: inset(0 100% 0 0); }
+.slide.active .sweep { animation: sweep 1.4s var(--ease) 0.35s forwards; }
+.slide.active .sweep.late { animation-delay: 0.55s; }
+@keyframes sweep { to { clip-path: inset(0 0 0 0); } }
+.rise { opacity: 0; transform: translateY(18px); }
+.slide.active .rise { animation: rise 0.7s var(--ease) forwards; }
+.slide.active .rise.d1 { animation-delay: 0.08s; } .slide.active .rise.d2 { animation-delay: 0.16s; }
+.slide.active .rise.d3 { animation-delay: 0.24s; } .slide.active .rise.d4 { animation-delay: 0.32s; }
+.slide.active .rise.d5 { animation-delay: 0.40s; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sweep { clip-path: none; } .rise { opacity: 1; transform: none; }
+  .slide.active .sweep, .slide.active .rise { animation: none; }
+}
+
+/* Chrome: progress, notes */
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--fc); transition: width 0.4s var(--ease); z-index: 5; }
+.notes { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(1100px, 92vw); max-height: 38vh; overflow: auto;
+  background: #FBFCFD; color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 24px; font-size: 18px; line-height: 1.55;
+  box-shadow: 0 12px 40px rgba(4,10,22,0.35); display: none; z-index: 6; }
+.notes.open { display: block; }
+.notes .h { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+.hint { position: fixed; right: 16px; bottom: 14px; font-size: 13px; color: #8E9AB0; z-index: 5; transition: opacity 0.6s; }
+aside.speaker { display: none; }
+.skip:focus { position: fixed; top: 8px; left: 8px; z-index: 9; background: #fff; padding: 8px 12px; }
+
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: none; }
+  .deck { position: static; display: block; }
+  .stage { position: static; transform: none !important; width: 1920px; height: auto; }
+  .slide { position: relative; visibility: visible; opacity: 1; width: 1920px; height: 1080px; break-after: page; transition: none; }
+  .sweep { clip-path: none; } .rise { opacity: 1; transform: none; }
+  .progress, .notes, .hint { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<main class="stage" id="stage" aria-live="polite">
+
+<!-- 1 -->
+<section class="slide night cover" aria-label="Trang bìa">
+  <div class="art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 560" width="1920" height="560" preserveAspectRatio="none"><path d="M0.0,530.2 L13.4,524.6 L26.9,511.6 L40.3,514.4 L53.7,521.8 L67.1,508.8 L80.6,496.7 L94.0,496.7 L107.4,507.9 L120.8,523.7 L134.3,537.7 L147.7,524.6 L161.1,527.4 L174.5,517.2 L188.0,503.2 L201.4,508.8 L214.8,518.1 L228.3,495.8 L241.7,476.2 L255.1,476.2 L268.5,487.4 L282.0,510.7 L295.4,528.3 L308.8,504.1 L322.2,499.5 L335.7,494.8 L349.1,468.8 L362.5,482.7 L375.9,474.3 L389.4,468.8 L402.8,449.2 L416.2,449.2 L429.7,463.2 L443.1,483.7 L456.5,498.6 L469.9,479.9 L483.4,475.3 L496.8,466.9 L510.2,454.8 L523.6,466.0 L537.1,464.1 L550.5,431.5 L563.9,420.3 L577.3,409.2 L590.8,439.9 L604.2,456.7 L617.6,474.3 L631.0,453.9 L644.5,452.0 L657.9,452.0 L671.3,414.8 L684.8,415.7 L698.2,421.3 L711.6,408.2 L725.0,388.7 L738.5,381.2 L751.9,413.8 L765.3,438.0 L778.7,466.9 L792.2,447.3 L805.6,444.6 L819.0,459.4 L832.4,415.7 L845.9,423.1 L859.3,416.6 L872.7,388.7 L886.2,353.3 L899.6,361.7 L913.0,393.3 L926.4,421.3 L939.9,445.5 L953.3,421.3 L966.7,409.2 L980.1,417.6 L993.6,385.9 L1007.0,384.0 L1020.4,383.1 L1033.8,341.2 L1047.3,295.6 L1060.7,311.4 L1074.1,344.0 L1087.6,379.4 L1101.0,413.8 L1114.4,375.7 L1127.8,370.1 L1141.3,376.6 L1154.7,339.3 L1168.1,343.1 L1181.5,338.4 L1195.0,286.3 L1208.4,250.0 L1221.8,257.4 L1235.2,304.0 L1248.7,349.6 L1262.1,382.2 L1275.5,349.6 L1289.0,341.2 L1302.4,354.2 L1315.8,303.0 L1329.2,310.5 L1342.7,304.0 L1356.1,241.6 L1369.5,201.6 L1382.9,199.7 L1396.4,258.3 L1409.8,311.4 L1423.2,350.5 L1436.6,321.7 L1450.1,317.9 L1463.5,338.4 L1476.9,297.4 L1490.3,310.5 L1503.8,296.5 L1517.2,229.5 L1530.6,177.3 L1544.1,164.3 L1557.5,258.3 L1570.9,300.2 L1584.3,345.9 L1597.8,320.7" fill="none" stroke="#3E5480" stroke-width="4" stroke-linejoin="round"/><g class="sweep"><path d="M1597.8,320.7 L1611.2,309.9 L1624.6,325.8 L1638.0,277.8 L1651.5,287.6 L1664.9,278.0 L1678.3,212.6 L1691.7,162.3 L1705.2,158.5 L1718.6,234.7 L1732.0,284.0 L1745.5,329.0 L1758.9,296.6 L1772.3,287.5 L1785.7,304.4 L1799.2,253.0 L1812.6,263.6 L1826.0,253.2 L1839.4,183.4 L1852.9,129.6 L1866.3,125.5 L1879.7,207.0 L1893.1,259.7 L1906.6,307.8 L1920.0,273.1" fill="none" stroke="#F29A62" stroke-width="5" stroke-dasharray="14 9" stroke-linejoin="round"/></g></svg></div>
+  <p class="who">[Tên nhóm / người trình bày] · Chủ đề 2 · Phân tích chuỗi thời gian</p>
+  <div>
+    <h1>Các phương pháp dự báo thống kê</h1>
+    <p class="lead">Từ Naive đến ARIMA và SARIMA</p>
+  </div>
+  <div style="height:300px"></div>
+  <aside class="speaker">Giới thiệu chủ đề: các phương pháp dự báo thống kê cổ điển, từ đơn giản nhất (Naive) đến ARIMA/SARIMA. Câu hỏi xuyên suốt: mô hình phức tạp hơn có luôn dự báo tốt hơn không? Ta trả lời bằng một thí nghiệm thật trên chuỗi AirPassengers. Đường nét đứt màu cam là quy ước cho "dự báo" trong toàn bộ bài.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" aria-label="Lộ trình">
+  <h2>Mỗi bậc thêm một giả định về dữ liệu</h2>
+  <div class="ladder">
+    <div class="rung rise d1"><div class="n">1</div><h3>Naive</h3><p class="assume">Tương lai giống hiện tại</p><div class="bar" style="height:40px"></div></div>
+    <div class="rung rise d2"><div class="n">2</div><h3>Seasonal Naive</h3><p class="assume">+ mùa vụ lặp lại</p><div class="bar" style="height:120px"></div></div>
+    <div class="rung rise d3"><div class="n">3</div><h3>Exponential Smoothing</h3><p class="assume">+ mức, xu hướng, mùa vụ cập nhật dần</p><div class="bar" style="height:200px"></div></div>
+    <div class="rung rise d4"><div class="n">4</div><h3>ARIMA</h3><p class="assume">+ tự tương quan sau khi sai phân</p><div class="bar" style="height:280px"></div></div>
+    <div class="rung rise d5"><div class="n">5</div><h3>SARIMA</h3><p class="assume">+ tự tương quan theo mùa</p><div class="bar" style="height:360px"></div></div>
+  </div>
+  <p class="text" style="margin-top:28px">Thêm giả định là thêm tham số phải ước lượng. <b>Câu hỏi của bài: thêm tham số có luôn giúp dự báo tốt hơn?</b></p>
+  <div class="folio">2</div>
+  <aside class="speaker">Bức tranh tổng thể. Đọc bậc thang từ trái sang phải: mỗi phương pháp thêm một giả định (mức, mùa vụ, xu hướng, tự tương quan). Phần sau đi qua nguyên lý từng bậc, so sánh chúng trên cùng một chuỗi có mùa vụ, rồi bàn cách chọn phương pháp.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" aria-label="Dữ liệu minh hoạ">
+  <h2>Dữ liệu minh hoạ: AirPassengers</h2>
+  <div class="split" style="grid-template-columns: 1060px 1fr">
+    <div class="figure rise d1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 560" width="1020" height="560" role="img" aria-label="AirPassengers 1949–1960: xu hướng tăng, mùa vụ 12 tháng với biên độ lớn dần; vùng tô là 24 tháng test 1959–1960"><rect x="852.9" y="16" width="155.1" height="500" fill="#E6EAF0"/><line x1="64" x2="1008" y1="425.1" y2="425.1" stroke="#D3D9E3"/><text x="54" y="432.1" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">200</text><line x1="64" x2="1008" y1="334.2" y2="334.2" stroke="#D3D9E3"/><text x="54" y="341.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="64" x2="1008" y1="243.3" y2="243.3" stroke="#D3D9E3"/><text x="54" y="250.3" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="64" x2="1008" y1="152.4" y2="152.4" stroke="#D3D9E3"/><text x="54" y="159.4" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="64" x2="1008" y1="61.5" y2="61.5" stroke="#D3D9E3"/><text x="54" y="68.5" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><text x="64.0" y="550" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1949</text><text x="222.4" y="550" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1951</text><text x="380.9" y="550" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1953</text><text x="539.3" y="550" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1955</text><text x="697.7" y="550" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1957</text><text x="856.2" y="550" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1959</text><path d="M64.0,505.1 L70.6,499.6 L77.2,486.9 L83.8,489.6 L90.4,496.9 L97.0,484.2 L103.6,472.4 L110.2,472.4 L116.8,483.3 L123.4,498.7 L130.0,512.4 L136.6,499.6 L143.2,502.4 L149.8,492.4 L156.4,478.7 L163.0,484.2 L169.6,493.3 L176.2,471.5 L182.8,452.4 L189.4,452.4 L196.0,463.3 L202.6,486.0 L209.2,503.3 L215.8,479.6 L222.4,475.1 L229.0,470.5 L235.6,445.1 L242.2,458.7 L248.8,450.5 L255.4,445.1 L262.0,426.0 L268.6,426.0 L275.2,439.6 L281.8,459.6 L288.4,474.2 L295.0,456.0 L301.7,451.5 L308.3,443.3 L314.9,431.5 L321.5,442.4 L328.1,440.5 L334.7,408.7 L341.3,397.8 L347.9,386.9 L354.5,416.9 L361.1,433.3 L367.7,450.5 L374.3,430.5 L380.9,428.7 L387.5,428.7 L394.1,392.4 L400.7,393.3 L407.3,398.7 L413.9,386.0 L420.5,366.9 L427.1,359.6 L433.7,391.5 L440.3,415.1 L446.9,443.3 L453.5,424.2 L460.1,421.5 L466.7,436.0 L473.3,393.3 L479.9,400.5 L486.5,394.2 L493.1,366.9 L499.7,332.4 L506.3,340.5 L512.9,371.5 L519.5,398.7 L526.1,422.4 L532.7,398.7 L539.3,386.9 L545.9,395.1 L552.5,364.2 L559.1,362.4 L565.7,361.5 L572.3,320.5 L578.9,276.0 L585.5,291.5 L592.1,323.3 L598.7,357.8 L605.3,391.5 L611.9,354.2 L618.5,348.7 L625.1,355.1 L631.7,318.7 L638.3,322.4 L644.9,317.8 L651.5,266.9 L658.1,231.5 L664.7,238.7 L671.3,284.2 L677.9,328.7 L684.5,360.5 L691.1,328.7 L697.7,320.5 L704.3,333.3 L710.9,283.3 L717.5,290.5 L724.1,284.2 L730.7,223.3 L737.3,184.2 L743.9,182.4 L750.5,239.6 L757.1,291.5 L763.7,329.6 L770.3,301.5 L777.0,297.8 L783.6,317.8 L790.2,277.8 L796.8,290.5 L803.4,276.9 L810.0,211.5 L816.6,160.5 L823.2,147.8 L829.8,239.6 L836.4,280.5 L843.0,325.1 L849.6,300.5" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><path d="M849.6,300.5 L856.2,279.6 L862.8,296.0 L869.4,237.8 L876.0,246.9 L882.6,225.1 L889.2,177.8 L895.8,108.7 L902.4,98.7 L909.0,186.0 L915.6,236.9 L922.2,277.8 L928.8,238.7 L935.4,227.8 L942.0,251.5 L948.6,226.0 L955.2,187.8 L961.8,177.8 L968.4,120.5 L975.0,41.5 L981.6,56.0 L988.2,145.1 L994.8,187.8 L1001.4,252.4 L1008.0,214.2" fill="none" stroke="#0F1D36" stroke-width="3" stroke-linejoin="round"/><text x="90.4" y="97.8" font-size="24" font-weight="600" fill="#2F6DB5" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">Train: 120 tháng</text><text x="932.1" y="48" text-anchor="middle" font-size="24" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">Test</text></svg></div>
+    <div class="facts rise d2">
+      <div><div class="k">Quy mô</div><div class="v">144 tháng, 1949–1960, nghìn hành khách mỗi tháng</div></div>
+      <div><div class="k">Cấu trúc</div><div class="v">Xu hướng tăng, đỉnh vào mùa hè, biên độ mùa lớn dần theo mức (mùa vụ nhân tính)</div></div>
+      <div><div class="k">Thiết lập</div><div class="v">Train 1949–1958, test 1959–1960. Mỗi mô hình dự báo 24 tháng một lần, không cập nhật lại.</div></div>
+    </div>
+  </div>
+  <p class="source">Nguồn: Box &amp; Jenkins (1976). Mô hình ước lượng bằng statsmodels, mã trong <span style="white-space:nowrap">src/forecast_compare.py</span>.</p>
+  <div class="folio">3</div>
+  <aside class="speaker">Chuỗi kinh điển trong sách Box–Jenkins, có đủ ba đặc điểm: xu hướng tăng, mùa vụ chu kỳ 12 tháng, và biên độ mùa vụ tăng theo mức. Mỗi phương pháp xử lý được hoặc không xử lý được từng đặc điểm, nên đây là phép thử tốt. Tách 10 năm đầu để huấn luyện, 2 năm cuối để kiểm tra.</aside>
+</section>
+
+<!-- 4 Naive -->
+<section class="slide" aria-label="Naive">
+  <nav class="track" aria-label="Các phương pháp"><span class="on">Naive</span><span>Seasonal Naive</span><span>Exponential Smoothing</span><span>ARIMA</span><span>SARIMA</span></nav>
+  <h2>Naive: tương lai bằng giá trị gần nhất</h2>
+  <div class="split">
+    <div class="stack">
+      <div class="mathbox rise d1"><div class="math"><i>ŷ</i><sub><i>T</i>+<i>h</i> | <i>T</i></sub><span class="op">=</span><i>y</i><sub><i>T</i></sub></div></div>
+      <ul class="points rise d2">
+        <li><b>Không có tham số</b>, không cần huấn luyện.</li>
+        <li><b>Tối ưu khi chuỗi là bước ngẫu nhiên</b> (random walk), như giá cổ phiếu hay tỷ giá.</li>
+        <li>Dự báo là <b>đường nằm ngang</b>: bỏ qua xu hướng và mùa vụ.</li>
+        <li>Biến thể <b>Drift</b>: cộng thêm mức thay đổi trung bình mỗi kỳ, <span class="math xs"><i>h</i>·(<i>y<sub>T</sub></i> − <i>y</i><sub>1</sub>)/(<i>T</i> − 1)</span>.</li>
+      </ul>
+    </div>
+    <div class="figure rise d3">
+      <div class="key"><span><i class="k-hist"></i>Train</span><span><i class="k-act"></i>Thực tế</span><span><i class="k-fc"></i>Dự báo</span></div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" role="img" aria-label="Dự báo Naive: đường ngang ở mức tháng 12/1958"><rect x="533.7" y="12" width="234.3" height="468" fill="#E6EAF0"/><line x1="60" x2="768" y1="433.2" y2="433.2" stroke="#D3D9E3"/><text x="50" y="440.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">200</text><line x1="60" x2="768" y1="339.6" y2="339.6" stroke="#D3D9E3"/><text x="50" y="346.6" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="768" y1="246.0" y2="246.0" stroke="#D3D9E3"/><text x="50" y="253.0" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="768" y1="152.4" y2="152.4" stroke="#D3D9E3"/><text x="50" y="159.4" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="768" y1="58.8" y2="58.8" stroke="#D3D9E3"/><text x="50" y="65.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><text x="60.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1955</text><text x="179.7" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1956</text><text x="299.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1957</text><text x="419.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1958</text><text x="538.6" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1959</text><text x="658.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1960</text><path d="M60.0,393.9 L70.0,402.3 L79.9,370.5 L89.9,368.6 L99.9,367.7 L109.9,325.6 L119.8,279.7 L129.8,295.6 L139.8,328.4 L149.7,363.9 L159.7,398.6 L169.7,360.2 L179.7,354.6 L189.6,361.1 L199.6,323.7 L209.6,327.4 L219.5,322.8 L229.5,270.3 L239.5,233.8 L249.5,241.3 L259.4,288.1 L269.4,334.0 L279.4,366.7 L289.4,334.0 L299.3,325.6 L309.3,338.7 L319.3,287.2 L329.2,294.7 L339.2,288.1 L349.2,225.4 L359.2,185.2 L369.1,183.3 L379.1,242.3 L389.1,295.6 L399.0,334.9 L409.0,305.9 L419.0,302.2 L429.0,322.8 L438.9,281.6 L448.9,294.7 L458.9,280.6 L468.8,213.2 L478.8,160.8 L488.8,147.7 L498.8,242.3 L508.7,284.4 L518.7,330.2 L528.7,305.0" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M528.7,305.0 L538.6,283.4 L548.6,300.3 L558.6,240.4 L568.6,249.7 L578.5,227.3 L588.5,178.6 L598.5,107.5 L608.5,97.2 L618.4,187.0 L628.4,239.4 L638.4,281.6 L648.3,241.3 L658.3,230.1 L668.3,254.4 L678.3,228.2 L688.2,188.9 L698.2,178.6 L708.2,119.6 L718.1,38.2 L728.1,53.2 L738.1,144.9 L748.1,188.9 L758.0,255.4 L768.0,216.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep"><path d="M528.7,305.0 L538.6,305.0 L548.6,305.0 L558.6,305.0 L568.6,305.0 L578.5,305.0 L588.5,305.0 L598.5,305.0 L608.5,305.0 L618.4,305.0 L628.4,305.0 L638.4,305.0 L648.3,305.0 L658.3,305.0 L668.3,305.0 L678.3,305.0 L688.2,305.0 L698.2,305.0 L708.2,305.0 L718.1,305.0 L728.1,305.0 L738.1,305.0 L748.1,305.0 L758.0,305.0 L768.0,305.0" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg>
+      <p class="figcap">AirPassengers: MAPE 23,6% trên 24 tháng test</p>
+    </div>
+  </div>
+  <div class="folio">4</div>
+  <aside class="speaker">Naive là mốc thấp nhất: mọi kỳ tương lai bằng quan sát cuối. Nghe đơn giản, nhưng với chuỗi tài chính dạng bước ngẫu nhiên thì đây gần như là dự báo tốt nhất có thể. Trên AirPassengers, đường ngang bỏ lỡ cả xu hướng lẫn mùa vụ, sai số lớn nhất bảng.</aside>
+</section>
+
+<!-- 5 Seasonal Naive -->
+<section class="slide" aria-label="Seasonal Naive">
+  <nav class="track" aria-label="Các phương pháp"><span>Naive</span><span class="on">Seasonal Naive</span><span>Exponential Smoothing</span><span>ARIMA</span><span>SARIMA</span></nav>
+  <h2>Seasonal Naive: lặp lại mùa trước</h2>
+  <div class="split">
+    <div class="stack">
+      <div class="mathbox rise d1"><div class="math"><i>ŷ</i><sub><i>T</i>+<i>h</i> | <i>T</i></sub><span class="op">=</span><i>y</i><sub><i>T</i>+<i>h</i>−<i>m</i>(<i>k</i>+1)</sub></div>
+        <p class="mathgloss"><i>m</i>: độ dài chu kỳ mùa (tháng: 12, quý: 4, ngày trong tuần: 7, giờ trong ngày: 24); <i>k</i> = ⌊(<i>h</i> − 1)/<i>m</i>⌋</p></div>
+      <ul class="points rise d2">
+        <li>Dự báo tháng 7 năm sau bằng <b>tháng 7 năm nay</b>.</li>
+        <li>Vẫn <b>không có tham số</b>, chỉ cần biết <i>m</i>.</li>
+        <li>Nắm được hình dạng mùa vụ nhưng <b>không học xu hướng</b>: cả năm dự báo giữ mức của năm cuối.</li>
+        <li>Là <b>mẫu số của MASE</b>, thước đo ta dùng để so sánh ở phần sau.</li>
+      </ul>
+    </div>
+    <div class="figure rise d3">
+      <div class="key"><span><i class="k-hist"></i>Train</span><span><i class="k-act"></i>Thực tế</span><span><i class="k-fc"></i>Dự báo</span></div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" role="img" aria-label="Dự báo Seasonal Naive: lặp lại năm 1958 hai lần"><rect x="533.7" y="12" width="234.3" height="468" fill="#E6EAF0"/><line x1="60" x2="768" y1="433.2" y2="433.2" stroke="#D3D9E3"/><text x="50" y="440.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">200</text><line x1="60" x2="768" y1="339.6" y2="339.6" stroke="#D3D9E3"/><text x="50" y="346.6" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="768" y1="246.0" y2="246.0" stroke="#D3D9E3"/><text x="50" y="253.0" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="768" y1="152.4" y2="152.4" stroke="#D3D9E3"/><text x="50" y="159.4" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="768" y1="58.8" y2="58.8" stroke="#D3D9E3"/><text x="50" y="65.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><text x="60.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1955</text><text x="179.7" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1956</text><text x="299.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1957</text><text x="419.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1958</text><text x="538.6" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1959</text><text x="658.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1960</text><path d="M60.0,393.9 L70.0,402.3 L79.9,370.5 L89.9,368.6 L99.9,367.7 L109.9,325.6 L119.8,279.7 L129.8,295.6 L139.8,328.4 L149.7,363.9 L159.7,398.6 L169.7,360.2 L179.7,354.6 L189.6,361.1 L199.6,323.7 L209.6,327.4 L219.5,322.8 L229.5,270.3 L239.5,233.8 L249.5,241.3 L259.4,288.1 L269.4,334.0 L279.4,366.7 L289.4,334.0 L299.3,325.6 L309.3,338.7 L319.3,287.2 L329.2,294.7 L339.2,288.1 L349.2,225.4 L359.2,185.2 L369.1,183.3 L379.1,242.3 L389.1,295.6 L399.0,334.9 L409.0,305.9 L419.0,302.2 L429.0,322.8 L438.9,281.6 L448.9,294.7 L458.9,280.6 L468.8,213.2 L478.8,160.8 L488.8,147.7 L498.8,242.3 L508.7,284.4 L518.7,330.2 L528.7,305.0" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M528.7,305.0 L538.6,283.4 L548.6,300.3 L558.6,240.4 L568.6,249.7 L578.5,227.3 L588.5,178.6 L598.5,107.5 L608.5,97.2 L618.4,187.0 L628.4,239.4 L638.4,281.6 L648.3,241.3 L658.3,230.1 L668.3,254.4 L678.3,228.2 L688.2,188.9 L698.2,178.6 L708.2,119.6 L718.1,38.2 L728.1,53.2 L738.1,144.9 L748.1,188.9 L758.0,255.4 L768.0,216.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep"><path d="M528.7,305.0 L538.6,302.2 L548.6,322.8 L558.6,281.6 L568.6,294.7 L578.5,280.6 L588.5,213.2 L598.5,160.8 L608.5,147.7 L618.4,242.3 L628.4,284.4 L638.4,330.2 L648.3,305.0 L658.3,302.2 L668.3,322.8 L678.3,281.6 L688.2,294.7 L698.2,280.6 L708.2,213.2 L718.1,160.8 L728.1,147.7 L738.1,242.3 L748.1,284.4 L758.0,330.2 L768.0,305.0" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg>
+      <p class="figcap">AirPassengers: MAPE 15,5%, dự báo luôn thấp hơn thực tế vì bỏ qua xu hướng</p>
+    </div>
+  </div>
+  <div class="folio">5</div>
+  <aside class="speaker">Seasonal Naive là baseline chuẩn cho chuỗi có mùa vụ: lấy giá trị cùng kỳ của chu kỳ trước. Hình dạng mùa vụ có sẵn mà không tốn tham số nào. Điểm yếu thấy ngay trên hình: chuỗi đang tăng nên dự báo luôn nằm dưới thực tế, và khoảng cách lớn dần sang năm thứ hai.</aside>
+</section>
+
+<!-- 6 SES -->
+<section class="slide" aria-label="Simple Exponential Smoothing">
+  <nav class="track" aria-label="Các phương pháp"><span>Naive</span><span>Seasonal Naive</span><span class="on">Exponential Smoothing</span><span>ARIMA</span><span>SARIMA</span></nav>
+  <h2>Exponential Smoothing: quá khứ gần nặng ký hơn</h2>
+  <div class="split">
+    <div class="stack">
+      <div class="mathbox rise d1"><div class="math sm"><i>ŷ</i><sub><i>T</i>+1 | <i>T</i></sub><span class="op">=</span><i>α y</i><sub><i>T</i></sub> + <i>α</i>(1 − <i>α</i>)<i>y</i><sub><i>T</i>−1</sub> + <i>α</i>(1 − <i>α</i>)<sup>2</sup><i>y</i><sub><i>T</i>−2</sub> + …</div>
+        <p class="mathgloss">Simple Exponential Smoothing (SES), 0 ≤ <i>α</i> ≤ 1, ước lượng bằng cực tiểu sai số một bước</p></div>
+      <ul class="points rise d2">
+        <li>Trọng số <b>giảm theo cấp số nhân</b> khi lùi về quá khứ.</li>
+        <li><i>α</i> → 1: gần như <b>Naive</b>. <i>α</i> → 0: gần như <b>trung bình</b> toàn bộ lịch sử.</li>
+        <li>SES chỉ có <b>mức</b> nên dự báo vẫn là đường ngang.</li>
+        <li>Trên AirPassengers, SES ước lượng <b class="fc">α = 1,00</b>: trùng khớp Naive.</li>
+      </ul>
+    </div>
+    <div class="figure rise d3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500" role="img" aria-label="Trọng số SES theo độ trễ: với alpha 0,8 gần như toàn bộ trọng số dồn vào quan sát mới nhất; với alpha 0,2 trọng số trải dài và giảm chậm"><text x="0" y="34" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">α = 0,8</text><rect x="150" y="65.0" width="46" height="140.0" rx="4" fill="#D9632B"/><text x="173" y="57.0" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">0,80</text><rect x="212" y="177.0" width="46" height="28.0" rx="4" fill="#D9632B"/><text x="235" y="169.0" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">0,16</text><rect x="274" y="199.4" width="46" height="5.6" rx="4" fill="#D9632B"/><text x="297" y="191.4" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">0,03</text><rect x="336" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><rect x="398" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><rect x="460" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><rect x="522" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><rect x="584" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><rect x="646" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><rect x="708" y="203.0" width="46" height="2.0" rx="4" fill="#D9632B"/><line x1="140" x2="780" y1="205" y2="205" stroke="#D3D9E3" stroke-width="2"/><text x="0" y="264" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">α = 0,2</text><rect x="150" y="400.0" width="46" height="35.0" rx="4" fill="#2F6DB5"/><text x="173" y="392.0" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">0,20</text><rect x="212" y="407.0" width="46" height="28.0" rx="4" fill="#2F6DB5"/><text x="235" y="399.0" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">0,16</text><rect x="274" y="412.6" width="46" height="22.4" rx="4" fill="#2F6DB5"/><text x="297" y="404.6" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">0,13</text><rect x="336" y="417.1" width="46" height="17.9" rx="4" fill="#2F6DB5"/><rect x="398" y="420.7" width="46" height="14.3" rx="4" fill="#2F6DB5"/><rect x="460" y="423.5" width="46" height="11.5" rx="4" fill="#2F6DB5"/><rect x="522" y="425.8" width="46" height="9.2" rx="4" fill="#2F6DB5"/><rect x="584" y="427.7" width="46" height="7.3" rx="4" fill="#2F6DB5"/><rect x="646" y="429.1" width="46" height="5.9" rx="4" fill="#2F6DB5"/><rect x="708" y="430.3" width="46" height="4.7" rx="4" fill="#2F6DB5"/><line x1="140" x2="780" y1="435" y2="435" stroke="#D3D9E3" stroke-width="2"/><text x="173" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">y<tspan baseline-shift="sub" font-size="15">T</tspan></text><text x="235" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−1</text><text x="297" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−2</text><text x="359" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−3</text><text x="421" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−4</text><text x="483" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−5</text><text x="545" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−6</text><text x="607" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−7</text><text x="669" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−8</text><text x="731" y="494" text-anchor="middle" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">−9</text></svg><p class="figcap">Trọng số của 10 quan sát gần nhất, từ <i>y<sub>T</sub></i> lùi về quá khứ</p></div>
+  </div>
+  <div class="folio">6</div>
+  <aside class="speaker">SES là trung bình có trọng số, trọng số giảm theo cấp số nhân. Alpha lớn thì phản ứng nhanh, alpha nhỏ thì làm trơn nhiều. Điểm thú vị: trên chuỗi có xu hướng mạnh, SES tự chọn alpha bằng 1, tức là chính nó "kết luận" rằng không làm tốt hơn Naive được. Đây là lý do cần thêm thành phần xu hướng và mùa vụ ở slide sau.</aside>
+</section>
+
+<!-- 7 Holt-Winters -->
+<section class="slide" aria-label="Holt-Winters">
+  <nav class="track" aria-label="Các phương pháp"><span>Naive</span><span>Seasonal Naive</span><span class="on">Exponential Smoothing</span><span>ARIMA</span><span>SARIMA</span></nav>
+  <h2>Holt-Winters: mức + xu hướng + mùa vụ</h2>
+  <div class="split">
+    <div class="stack" style="gap:22px">
+      <div class="rise d1">
+        <div class="hw"><span>Mức</span><span class="math xs"><i>ℓ<sub>t</sub></i> = <i>α</i>·<i>y<sub>t</sub></i>/<i>s</i><sub><i>t</i>−<i>m</i></sub> + (1 − <i>α</i>)(<i>ℓ</i><sub><i>t</i>−1</sub> + <i>b</i><sub><i>t</i>−1</sub>)</span>
+        <span>Xu hướng</span><span class="math xs"><i>b<sub>t</sub></i> = <i>β</i>(<i>ℓ<sub>t</sub></i> − <i>ℓ</i><sub><i>t</i>−1</sub>) + (1 − <i>β</i>)<i>b</i><sub><i>t</i>−1</sub></span>
+        <span>Mùa vụ</span><span class="math xs"><i>s<sub>t</sub></i> = <i>γ</i>·<i>y<sub>t</sub></i>/(<i>ℓ</i><sub><i>t</i>−1</sub> + <i>b</i><sub><i>t</i>−1</sub>) + (1 − <i>γ</i>)<i>s</i><sub><i>t</i>−<i>m</i></sub></span></div>
+      </div>
+      <div class="mathbox rise d2"><div class="math sm"><i>ŷ</i><sub><i>T</i>+<i>h</i></sub><span class="op">=</span>(<i>ℓ<sub>T</sub></i> + <i>h b<sub>T</sub></i>) × <i>s</i><sub><i>T</i>+<i>h</i>−<i>m</i>(<i>k</i>+1)</sub></div></div>
+      <ul class="points rise d3">
+        <li><b>Cộng tính</b> khi biên độ mùa cố định; <b>nhân tính</b> khi biên độ tăng theo mức, như AirPassengers.</li>
+        <li>Khung <b>ETS</b> (Error, Trend, Season) đưa các biến thể về mô hình xác suất, chọn bằng AIC.</li>
+      </ul>
+    </div>
+    <div class="figure rise d4">
+      <div class="key"><span><i class="k-hist"></i>Train</span><span><i class="k-act"></i>Thực tế</span><span><i class="k-fc"></i>Dự báo</span></div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" role="img" aria-label="Dự báo Holt-Winters nhân tính bám sát thực tế"><rect x="533.7" y="12" width="234.3" height="468" fill="#E6EAF0"/><line x1="60" x2="768" y1="433.2" y2="433.2" stroke="#D3D9E3"/><text x="50" y="440.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">200</text><line x1="60" x2="768" y1="339.6" y2="339.6" stroke="#D3D9E3"/><text x="50" y="346.6" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="768" y1="246.0" y2="246.0" stroke="#D3D9E3"/><text x="50" y="253.0" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="768" y1="152.4" y2="152.4" stroke="#D3D9E3"/><text x="50" y="159.4" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="768" y1="58.8" y2="58.8" stroke="#D3D9E3"/><text x="50" y="65.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><text x="60.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1955</text><text x="179.7" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1956</text><text x="299.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1957</text><text x="419.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1958</text><text x="538.6" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1959</text><text x="658.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1960</text><path d="M60.0,393.9 L70.0,402.3 L79.9,370.5 L89.9,368.6 L99.9,367.7 L109.9,325.6 L119.8,279.7 L129.8,295.6 L139.8,328.4 L149.7,363.9 L159.7,398.6 L169.7,360.2 L179.7,354.6 L189.6,361.1 L199.6,323.7 L209.6,327.4 L219.5,322.8 L229.5,270.3 L239.5,233.8 L249.5,241.3 L259.4,288.1 L269.4,334.0 L279.4,366.7 L289.4,334.0 L299.3,325.6 L309.3,338.7 L319.3,287.2 L329.2,294.7 L339.2,288.1 L349.2,225.4 L359.2,185.2 L369.1,183.3 L379.1,242.3 L389.1,295.6 L399.0,334.9 L409.0,305.9 L419.0,302.2 L429.0,322.8 L438.9,281.6 L448.9,294.7 L458.9,280.6 L468.8,213.2 L478.8,160.8 L488.8,147.7 L498.8,242.3 L508.7,284.4 L518.7,330.2 L528.7,305.0" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M528.7,305.0 L538.6,283.4 L548.6,300.3 L558.6,240.4 L568.6,249.7 L578.5,227.3 L588.5,178.6 L598.5,107.5 L608.5,97.2 L618.4,187.0 L628.4,239.4 L638.4,281.6 L648.3,241.3 L658.3,230.1 L668.3,254.4 L678.3,228.2 L688.2,188.9 L698.2,178.6 L708.2,119.6 L718.1,38.2 L728.1,53.2 L738.1,144.9 L748.1,188.9 L758.0,255.4 L768.0,216.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep"><path d="M528.7,305.0 L538.6,291.9 L548.6,308.2 L558.6,257.4 L568.6,264.6 L578.5,247.8 L588.5,175.1 L598.5,123.5 L608.5,120.2 L618.4,215.7 L628.4,263.0 L638.4,311.1 L648.3,275.3 L658.3,267.2 L668.3,284.8 L678.3,230.5 L688.2,238.3 L698.2,220.4 L708.2,142.6 L718.1,87.4 L728.1,84.3 L738.1,186.8 L748.1,237.6 L758.0,289.3 L768.0,251.1" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg>
+      <p class="figcap">Nhân tính, ước lượng <i>α</i> = 0,36, <i>β</i> ≈ 0,00, <i>γ</i> = 0,64: MAPE 6,4%</p>
+    </div>
+  </div>
+  <div class="folio">7</div>
+  <aside class="speaker">Holt thêm phương trình xu hướng, Winters thêm phương trình mùa vụ. Mỗi thành phần có một hệ số làm trơn riêng. Với AirPassengers, biên độ mùa tăng theo mức nên dùng dạng nhân tính. Kết quả bám sát thực tế nhất trong các mô hình ta thử. Beta gần 0 nghĩa là độ dốc xu hướng gần như cố định.</aside>
+</section>
+
+<!-- 8 ARIMA -->
+<section class="slide" aria-label="ARIMA">
+  <nav class="track" aria-label="Các phương pháp"><span>Naive</span><span>Seasonal Naive</span><span>Exponential Smoothing</span><span class="on">ARIMA</span><span>SARIMA</span></nav>
+  <h2>ARIMA(p, d, q): mô hình hoá tự tương quan</h2>
+  <div class="mathbox rise d1" style="align-self:flex-start; margin-bottom:32px"><div class="math sm"><i>y′<sub>t</sub></i><span class="op">=</span><i>c</i> + <i>φ</i><sub>1</sub><i>y′</i><sub><i>t</i>−1</sub> + … + <i>φ<sub>p</sub> y′</i><sub><i>t</i>−<i>p</i></sub> + <i>θ</i><sub>1</sub><i>ε</i><sub><i>t</i>−1</sub> + … + <i>θ<sub>q</sub> ε</i><sub><i>t</i>−<i>q</i></sub> + <i>ε<sub>t</sub></i></div>
+    <p class="mathgloss"><i>y′</i>: chuỗi sau khi sai phân <i>d</i> lần; <i>ε<sub>t</sub></i>: nhiễu trắng</p></div>
+  <div class="parts rise d2">
+    <div><div class="tag">AR(p)</div><p class="text">Hồi quy trên <b>giá trị quá khứ</b>. Nhận dạng: PACF tắt sau độ trễ <i>p</i>.</p></div>
+    <div><div class="tag">I(d)</div><p class="text">Sai phân <i>d</i> lần để chuỗi <b>dừng</b>. Kiểm định ADF / KPSS.</p></div>
+    <div><div class="tag">MA(q)</div><p class="text">Hồi quy trên <b>sai số quá khứ</b>. Nhận dạng: ACF tắt sau độ trễ <i>q</i>.</p></div>
+  </div>
+  <p class="flowhead rise d3">Quy trình Box-Jenkins</p>
+  <div class="flow rise d3" aria-label="Quy trình Box-Jenkins">
+    <div><div class="n">1</div><h3>Nhận dạng</h3><p>Sai phân, đọc ACF/PACF</p></div>
+    <svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true"><path d="M4 12 H36 M28 4 L38 12 L28 20" fill="none" stroke="#0F1D36" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="n">2</div><h3>Ước lượng</h3><p>MLE, so sánh AIC/BIC</p></div>
+    <svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true"><path d="M4 12 H36 M28 4 L38 12 L28 20" fill="none" stroke="#0F1D36" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="n">3</div><h3>Chẩn đoán</h3><p>Phần dư là nhiễu trắng? (Ljung-Box)</p></div>
+    <svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true"><path d="M4 12 H36 M28 4 L38 12 L28 20" fill="none" stroke="#0F1D36" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="n">4</div><h3>Dự báo</h3><p>Không đạt ở bước 3: quay lại bước 1</p></div>
+  </div>
+  <div class="folio">8</div>
+  <aside class="speaker">ARIMA gồm ba khối. AR: giá trị hiện tại phụ thuộc giá trị quá khứ. I: sai phân để chuỗi dừng (trung bình và phương sai không đổi). MA: phụ thuộc vào cú sốc quá khứ. Quy trình Box-Jenkins là vòng lặp: nhận dạng bậc qua ACF/PACF, ước lượng, kiểm tra phần dư; nếu phần dư còn cấu trúc thì quay lại. Lưu ý: ARIMA thường không có thành phần mùa vụ, nên ARIMA(1,1,1) trên AirPassengers chỉ đạt MAPE 12,7%.</aside>
+</section>
+
+<!-- 9 SARIMA -->
+<section class="slide" aria-label="SARIMA">
+  <nav class="track" aria-label="Các phương pháp"><span>Naive</span><span>Seasonal Naive</span><span>Exponential Smoothing</span><span>ARIMA</span><span class="on">SARIMA</span></nav>
+  <h2>SARIMA(p, d, q)(P, D, Q)<sub style="font-size:0.55em">m</sub>: thêm tầng mùa vụ</h2>
+  <div class="split">
+    <div class="stack">
+      <ul class="points rise d1">
+        <li><b>Sai phân mùa</b> <span class="math xs"><i>y<sub>t</sub></i> − <i>y</i><sub><i>t</i>−<i>m</i></sub></span> khử mùa vụ (<i>D</i> lần).</li>
+        <li><b>P, Q</b>: các hệ số AR và MA ở độ trễ <i>m</i>, 2<i>m</i>, … Nhận dạng qua ACF/PACF tại lag 12, 24, 36.</li>
+        <li><b>Lấy log</b> trước để mùa vụ nhân tính thành cộng tính.</li>
+      </ul>
+      <div class="mathbox rise d2"><div class="mathgloss" style="margin:0 0 10px">Mô hình “Airline”: SARIMA(0,1,1)(0,1,1)<sub>12</sub> trên log <i>y</i></div>
+        <div class="math sm">(1 − <i>B</i>)(1 − <i>B</i><sup>12</sup>) log <i>y<sub>t</sub></i><span class="op">=</span>(1 + <i>θB</i>)(1 + <i>ΘB</i><sup>12</sup>) <i>ε<sub>t</sub></i></div>
+        <p class="mathgloss"><i>B</i>: toán tử trễ. Ước lượng: <i>θ</i> = −0,34, <i>Θ</i> = −0,54</p></div>
+      <p class="note rise d3">Cần dữ liệu đủ dài: nên có ít nhất 3–4 chu kỳ mùa để ước lượng tầng mùa vụ.</p>
+    </div>
+    <div class="figure rise d4">
+      <div class="key"><span><i class="k-hist"></i>Train</span><span><i class="k-act"></i>Thực tế</span><span><i class="k-fc"></i>Dự báo</span></div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" role="img" aria-label="Dự báo SARIMA Airline bám sát thực tế, hơi thấp"><rect x="533.7" y="12" width="234.3" height="468" fill="#E6EAF0"/><line x1="60" x2="768" y1="433.2" y2="433.2" stroke="#D3D9E3"/><text x="50" y="440.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">200</text><line x1="60" x2="768" y1="339.6" y2="339.6" stroke="#D3D9E3"/><text x="50" y="346.6" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="768" y1="246.0" y2="246.0" stroke="#D3D9E3"/><text x="50" y="253.0" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="768" y1="152.4" y2="152.4" stroke="#D3D9E3"/><text x="50" y="159.4" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="768" y1="58.8" y2="58.8" stroke="#D3D9E3"/><text x="50" y="65.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><text x="60.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1955</text><text x="179.7" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1956</text><text x="299.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1957</text><text x="419.0" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1958</text><text x="538.6" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1959</text><text x="658.3" y="512" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">1960</text><path d="M60.0,393.9 L70.0,402.3 L79.9,370.5 L89.9,368.6 L99.9,367.7 L109.9,325.6 L119.8,279.7 L129.8,295.6 L139.8,328.4 L149.7,363.9 L159.7,398.6 L169.7,360.2 L179.7,354.6 L189.6,361.1 L199.6,323.7 L209.6,327.4 L219.5,322.8 L229.5,270.3 L239.5,233.8 L249.5,241.3 L259.4,288.1 L269.4,334.0 L279.4,366.7 L289.4,334.0 L299.3,325.6 L309.3,338.7 L319.3,287.2 L329.2,294.7 L339.2,288.1 L349.2,225.4 L359.2,185.2 L369.1,183.3 L379.1,242.3 L389.1,295.6 L399.0,334.9 L409.0,305.9 L419.0,302.2 L429.0,322.8 L438.9,281.6 L448.9,294.7 L458.9,280.6 L468.8,213.2 L478.8,160.8 L488.8,147.7 L498.8,242.3 L508.7,284.4 L518.7,330.2 L528.7,305.0" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M528.7,305.0 L538.6,283.4 L548.6,300.3 L558.6,240.4 L568.6,249.7 L578.5,227.3 L588.5,178.6 L598.5,107.5 L608.5,97.2 L618.4,187.0 L628.4,239.4 L638.4,281.6 L648.3,241.3 L658.3,230.1 L668.3,254.4 L678.3,228.2 L688.2,188.9 L698.2,178.6 L708.2,119.6 L718.1,38.2 L728.1,53.2 L738.1,144.9 L748.1,188.9 L758.0,255.4 L768.0,216.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep"><path d="M528.7,305.0 L538.6,294.1 L548.6,310.1 L558.6,261.8 L568.6,271.6 L578.5,262.0 L588.5,196.3 L598.5,145.7 L608.5,141.9 L618.4,218.5 L628.4,268.1 L638.4,313.3 L648.3,280.7 L658.3,271.6 L668.3,288.6 L678.3,236.9 L688.2,247.5 L698.2,237.1 L708.2,166.9 L718.1,112.8 L728.1,108.7 L738.1,190.7 L748.1,243.7 L758.0,292.0 L768.0,257.1" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg>
+      <p class="figcap">AirPassengers: MAPE 8,5% với chỉ 2 tham số MA</p>
+    </div>
+  </div>
+  <div class="folio">9</div>
+  <aside class="speaker">SARIMA nhân thêm một tầng ARIMA ở độ trễ mùa. Mô hình Airline nổi tiếng chính là mô hình Box và Jenkins dựng cho chính bộ dữ liệu này: sai phân thường một lần, sai phân mùa một lần, mỗi tầng một hệ số MA, áp lên log của chuỗi. Chỉ hai tham số nhưng nắm được cả xu hướng lẫn mùa vụ.</aside>
+</section>
+
+<!-- 10 Compare -->
+<section class="slide" aria-label="So sánh dự báo">
+  <h2>Cùng chuỗi, cùng 24 tháng: sáu dự báo</h2>
+  <div class="key rise d1"><span><i class="k-hist"></i>Train 1957–1958</span><span><i class="k-act"></i>Thực tế 1959–1960</span><span><i class="k-fc"></i>Dự báo</span></div>
+  <div class="rise d1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1656 676" width="1656" height="676" role="img" aria-label="Sáu biểu đồ nhỏ cùng trục: dự báo 1959–1960 của từng phương pháp so với thực tế. Naive và SES là đường ngang; Seasonal Naive đúng hình dạng nhưng thấp; ARIMA không mùa vụ dao động tắt dần; Holt-Winters và SARIMA bám sát thực tế."><svg x="0" y="0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 320" width="528" height="320" role="img" aria-label="Naive"><text x="0" y="28" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">Naive<tspan font-weight="400" fill="#5F6B82">  MAPE 23,6%</tspan></text><rect x="288.0" y="44" width="228.0" height="266" fill="#E6EAF0"/><line x1="60" x2="516" y1="276.8" y2="276.8" stroke="#D3D9E3"/><text x="50" y="283.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="516" y1="210.2" y2="210.2" stroke="#D3D9E3"/><text x="50" y="217.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="516" y1="143.8" y2="143.8" stroke="#D3D9E3"/><text x="50" y="150.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="516" y1="77.2" y2="77.2" stroke="#D3D9E3"/><text x="50" y="84.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><path d="M60.0,266.8 L69.7,276.1 L79.4,239.5 L89.1,244.8 L98.8,240.2 L108.5,195.6 L118.2,167.0 L127.9,165.7 L137.6,207.6 L147.3,245.5 L157.0,273.4 L166.7,252.8 L176.4,250.2 L186.1,264.8 L195.8,235.5 L205.5,244.8 L215.2,234.9 L224.9,187.0 L234.6,149.7 L244.3,140.4 L254.0,207.6 L263.7,237.5 L273.4,270.1 L283.1,252.1" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M283.1,252.1 L292.9,236.8 L302.6,248.8 L312.3,206.3 L322.0,212.9 L331.7,196.9 L341.4,162.4 L351.1,111.8 L360.8,104.5 L370.5,168.4 L380.2,205.6 L389.9,235.5 L399.6,206.9 L409.3,198.9 L419.0,216.2 L428.7,197.6 L438.4,169.7 L448.1,162.4 L457.8,120.5 L467.5,62.6 L477.2,73.3 L486.9,138.4 L496.6,169.7 L506.3,216.9 L516.0,189.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep"><path d="M283.1,252.1 L292.9,252.1 L302.6,252.1 L312.3,252.1 L322.0,252.1 L331.7,252.1 L341.4,252.1 L351.1,252.1 L360.8,252.1 L370.5,252.1 L380.2,252.1 L389.9,252.1 L399.6,252.1 L409.3,252.1 L419.0,252.1 L428.7,252.1 L438.4,252.1 L448.1,252.1 L457.8,252.1 L467.5,252.1 L477.2,252.1 L486.9,252.1 L496.6,252.1 L506.3,252.1 L516.0,252.1" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg><svg x="564" y="0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 320" width="528" height="320" role="img" aria-label="Seasonal Naive"><text x="0" y="28" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">Seasonal Naive<tspan font-weight="400" fill="#5F6B82">  MAPE 15,5%</tspan></text><rect x="288.0" y="44" width="228.0" height="266" fill="#E6EAF0"/><line x1="60" x2="516" y1="276.8" y2="276.8" stroke="#D3D9E3"/><text x="50" y="283.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="516" y1="210.2" y2="210.2" stroke="#D3D9E3"/><text x="50" y="217.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="516" y1="143.8" y2="143.8" stroke="#D3D9E3"/><text x="50" y="150.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="516" y1="77.2" y2="77.2" stroke="#D3D9E3"/><text x="50" y="84.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><path d="M60.0,266.8 L69.7,276.1 L79.4,239.5 L89.1,244.8 L98.8,240.2 L108.5,195.6 L118.2,167.0 L127.9,165.7 L137.6,207.6 L147.3,245.5 L157.0,273.4 L166.7,252.8 L176.4,250.2 L186.1,264.8 L195.8,235.5 L205.5,244.8 L215.2,234.9 L224.9,187.0 L234.6,149.7 L244.3,140.4 L254.0,207.6 L263.7,237.5 L273.4,270.1 L283.1,252.1" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M283.1,252.1 L292.9,236.8 L302.6,248.8 L312.3,206.3 L322.0,212.9 L331.7,196.9 L341.4,162.4 L351.1,111.8 L360.8,104.5 L370.5,168.4 L380.2,205.6 L389.9,235.5 L399.6,206.9 L409.3,198.9 L419.0,216.2 L428.7,197.6 L438.4,169.7 L448.1,162.4 L457.8,120.5 L467.5,62.6 L477.2,73.3 L486.9,138.4 L496.6,169.7 L506.3,216.9 L516.0,189.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep late"><path d="M283.1,252.1 L292.9,250.2 L302.6,264.8 L312.3,235.5 L322.0,244.8 L331.7,234.9 L341.4,187.0 L351.1,149.7 L360.8,140.4 L370.5,207.6 L380.2,237.5 L389.9,270.1 L399.6,252.1 L409.3,250.2 L419.0,264.8 L428.7,235.5 L438.4,244.8 L448.1,234.9 L457.8,187.0 L467.5,149.7 L477.2,140.4 L486.9,207.6 L496.6,237.5 L506.3,270.1 L516.0,252.1" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg><svg x="1128" y="0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 320" width="528" height="320" role="img" aria-label="SES"><text x="0" y="28" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">SES<tspan font-weight="400" fill="#5F6B82">  MAPE 23,6%</tspan></text><rect x="288.0" y="44" width="228.0" height="266" fill="#E6EAF0"/><line x1="60" x2="516" y1="276.8" y2="276.8" stroke="#D3D9E3"/><text x="50" y="283.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="516" y1="210.2" y2="210.2" stroke="#D3D9E3"/><text x="50" y="217.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="516" y1="143.8" y2="143.8" stroke="#D3D9E3"/><text x="50" y="150.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="516" y1="77.2" y2="77.2" stroke="#D3D9E3"/><text x="50" y="84.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><path d="M60.0,266.8 L69.7,276.1 L79.4,239.5 L89.1,244.8 L98.8,240.2 L108.5,195.6 L118.2,167.0 L127.9,165.7 L137.6,207.6 L147.3,245.5 L157.0,273.4 L166.7,252.8 L176.4,250.2 L186.1,264.8 L195.8,235.5 L205.5,244.8 L215.2,234.9 L224.9,187.0 L234.6,149.7 L244.3,140.4 L254.0,207.6 L263.7,237.5 L273.4,270.1 L283.1,252.1" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M283.1,252.1 L292.9,236.8 L302.6,248.8 L312.3,206.3 L322.0,212.9 L331.7,196.9 L341.4,162.4 L351.1,111.8 L360.8,104.5 L370.5,168.4 L380.2,205.6 L389.9,235.5 L399.6,206.9 L409.3,198.9 L419.0,216.2 L428.7,197.6 L438.4,169.7 L448.1,162.4 L457.8,120.5 L467.5,62.6 L477.2,73.3 L486.9,138.4 L496.6,169.7 L506.3,216.9 L516.0,189.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep late"><path d="M283.1,252.1 L292.9,252.1 L302.6,252.1 L312.3,252.1 L322.0,252.1 L331.7,252.1 L341.4,252.1 L351.1,252.1 L360.8,252.1 L370.5,252.1 L380.2,252.1 L389.9,252.1 L399.6,252.1 L409.3,252.1 L419.0,252.1 L428.7,252.1 L438.4,252.1 L448.1,252.1 L457.8,252.1 L467.5,252.1 L477.2,252.1 L486.9,252.1 L496.6,252.1 L506.3,252.1 L516.0,252.1" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg><svg x="0" y="356" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 320" width="528" height="320" role="img" aria-label="Holt-Winters"><text x="0" y="28" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">Holt-Winters<tspan font-weight="400" fill="#5F6B82">  MAPE 6,4%</tspan></text><rect x="288.0" y="44" width="228.0" height="266" fill="#E6EAF0"/><line x1="60" x2="516" y1="276.8" y2="276.8" stroke="#D3D9E3"/><text x="50" y="283.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="516" y1="210.2" y2="210.2" stroke="#D3D9E3"/><text x="50" y="217.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="516" y1="143.8" y2="143.8" stroke="#D3D9E3"/><text x="50" y="150.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="516" y1="77.2" y2="77.2" stroke="#D3D9E3"/><text x="50" y="84.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><path d="M60.0,266.8 L69.7,276.1 L79.4,239.5 L89.1,244.8 L98.8,240.2 L108.5,195.6 L118.2,167.0 L127.9,165.7 L137.6,207.6 L147.3,245.5 L157.0,273.4 L166.7,252.8 L176.4,250.2 L186.1,264.8 L195.8,235.5 L205.5,244.8 L215.2,234.9 L224.9,187.0 L234.6,149.7 L244.3,140.4 L254.0,207.6 L263.7,237.5 L273.4,270.1 L283.1,252.1" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M283.1,252.1 L292.9,236.8 L302.6,248.8 L312.3,206.3 L322.0,212.9 L331.7,196.9 L341.4,162.4 L351.1,111.8 L360.8,104.5 L370.5,168.4 L380.2,205.6 L389.9,235.5 L399.6,206.9 L409.3,198.9 L419.0,216.2 L428.7,197.6 L438.4,169.7 L448.1,162.4 L457.8,120.5 L467.5,62.6 L477.2,73.3 L486.9,138.4 L496.6,169.7 L506.3,216.9 L516.0,189.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep"><path d="M283.1,252.1 L292.9,242.8 L302.6,254.4 L312.3,218.4 L322.0,223.5 L331.7,211.5 L341.4,159.8 L351.1,123.2 L360.8,120.9 L370.5,188.7 L380.2,222.4 L389.9,256.5 L399.6,231.1 L409.3,225.3 L419.0,237.8 L428.7,199.2 L438.4,204.8 L448.1,192.1 L457.8,136.8 L467.5,97.6 L477.2,95.3 L486.9,168.2 L496.6,204.3 L506.3,241.0 L516.0,213.8" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg><svg x="564" y="356" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 320" width="528" height="320" role="img" aria-label="ARIMA(1,1,1)"><text x="0" y="28" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">ARIMA(1,1,1)<tspan font-weight="400" fill="#5F6B82">  MAPE 12,7%</tspan></text><rect x="288.0" y="44" width="228.0" height="266" fill="#E6EAF0"/><line x1="60" x2="516" y1="276.8" y2="276.8" stroke="#D3D9E3"/><text x="50" y="283.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="516" y1="210.2" y2="210.2" stroke="#D3D9E3"/><text x="50" y="217.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="516" y1="143.8" y2="143.8" stroke="#D3D9E3"/><text x="50" y="150.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="516" y1="77.2" y2="77.2" stroke="#D3D9E3"/><text x="50" y="84.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><path d="M60.0,266.8 L69.7,276.1 L79.4,239.5 L89.1,244.8 L98.8,240.2 L108.5,195.6 L118.2,167.0 L127.9,165.7 L137.6,207.6 L147.3,245.5 L157.0,273.4 L166.7,252.8 L176.4,250.2 L186.1,264.8 L195.8,235.5 L205.5,244.8 L215.2,234.9 L224.9,187.0 L234.6,149.7 L244.3,140.4 L254.0,207.6 L263.7,237.5 L273.4,270.1 L283.1,252.1" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M283.1,252.1 L292.9,236.8 L302.6,248.8 L312.3,206.3 L322.0,212.9 L331.7,196.9 L341.4,162.4 L351.1,111.8 L360.8,104.5 L370.5,168.4 L380.2,205.6 L389.9,235.5 L399.6,206.9 L409.3,198.9 L419.0,216.2 L428.7,197.6 L438.4,169.7 L448.1,162.4 L457.8,120.5 L467.5,62.6 L477.2,73.3 L486.9,138.4 L496.6,169.7 L506.3,216.9 L516.0,189.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep late"><path d="M283.1,252.1 L292.9,227.5 L302.6,237.2 L312.3,229.3 L322.0,230.4 L331.7,226.8 L341.4,225.6 L351.1,223.2 L360.8,221.4 L370.5,219.2 L380.2,217.2 L389.9,215.2 L399.6,213.0 L409.3,211.0 L419.0,208.9 L428.7,206.7 L438.4,204.5 L448.1,202.4 L457.8,200.2 L467.5,198.0 L477.2,195.8 L486.9,193.6 L496.6,191.3 L506.3,189.0 L516.0,186.8" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg><svg x="1128" y="356" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 320" width="528" height="320" role="img" aria-label="SARIMA"><text x="0" y="28" font-size="26" font-weight="600" fill="#0F1D36" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">SARIMA(0,1,1)(0,1,1)₁₂<tspan font-weight="400" fill="#5F6B82">  MAPE 8,5%</tspan></text><rect x="288.0" y="44" width="228.0" height="266" fill="#E6EAF0"/><line x1="60" x2="516" y1="276.8" y2="276.8" stroke="#D3D9E3"/><text x="50" y="283.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">300</text><line x1="60" x2="516" y1="210.2" y2="210.2" stroke="#D3D9E3"/><text x="50" y="217.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">400</text><line x1="60" x2="516" y1="143.8" y2="143.8" stroke="#D3D9E3"/><text x="50" y="150.8" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">500</text><line x1="60" x2="516" y1="77.2" y2="77.2" stroke="#D3D9E3"/><text x="50" y="84.2" text-anchor="end" font-size="20" fill="#5F6B82" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">600</text><path d="M60.0,266.8 L69.7,276.1 L79.4,239.5 L89.1,244.8 L98.8,240.2 L108.5,195.6 L118.2,167.0 L127.9,165.7 L137.6,207.6 L147.3,245.5 L157.0,273.4 L166.7,252.8 L176.4,250.2 L186.1,264.8 L195.8,235.5 L205.5,244.8 L215.2,234.9 L224.9,187.0 L234.6,149.7 L244.3,140.4 L254.0,207.6 L263.7,237.5 L273.4,270.1 L283.1,252.1" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M283.1,252.1 L292.9,236.8 L302.6,248.8 L312.3,206.3 L322.0,212.9 L331.7,196.9 L341.4,162.4 L351.1,111.8 L360.8,104.5 L370.5,168.4 L380.2,205.6 L389.9,235.5 L399.6,206.9 L409.3,198.9 L419.0,216.2 L428.7,197.6 L438.4,169.7 L448.1,162.4 L457.8,120.5 L467.5,62.6 L477.2,73.3 L486.9,138.4 L496.6,169.7 L506.3,216.9 L516.0,189.0" fill="none" stroke="#2F6DB5" stroke-width="3" stroke-linejoin="round"/><g class="sweep late"><path d="M283.1,252.1 L292.9,244.4 L302.6,255.8 L312.3,221.5 L322.0,228.5 L331.7,221.6 L341.4,174.9 L351.1,139.0 L360.8,136.3 L370.5,190.7 L380.2,225.9 L389.9,258.1 L399.6,234.9 L409.3,228.4 L419.0,240.5 L428.7,203.8 L438.4,211.3 L448.1,203.9 L457.8,154.1 L467.5,115.6 L477.2,112.7 L486.9,170.9 L496.6,208.6 L506.3,242.9 L516.0,218.2" fill="none" stroke="#D9632B" stroke-width="4" stroke-dasharray="11 7" stroke-linejoin="round"/></g></svg></svg></div>
+  <div class="folio">10</div>
+  <aside class="speaker">Đặt sáu dự báo cạnh nhau, cùng trục. Naive và SES trùng nhau, là đường ngang. Seasonal Naive có đúng hình dạng nhưng thấp hơn thực tế. ARIMA không mùa vụ dao động tắt dần, mất mùa vụ sau vài tháng. Holt-Winters và SARIMA bám sát nhất vì chúng mô hình hoá cả xu hướng lẫn mùa vụ.</aside>
+</section>
+
+<!-- 11 Metrics -->
+<section class="slide" aria-label="Bảng sai số">
+  <h2>Sai số trên tập test 1959–1960</h2>
+  <table class="rise d1">
+    <thead><tr><th>Phương pháp</th><th class="r">Tham số ước lượng</th><th class="r">MAE</th><th class="r">RMSE</th><th class="r">MASE</th><th style="width:520px">MAPE</th></tr></thead>
+    <tbody><tr><td>Naive</td><td class="r">0</td><td class="r">115,2</td><td class="r">137,3</td><td class="r">4,03</td><td><div class="mbar"><i style="width:380px"></i><span class="num">23,6%</span></div></td></tr><tr><td>Seasonal Naive</td><td class="r">0</td><td class="r">71,2</td><td class="r">77,0</td><td class="r">2,49</td><td><div class="mbar"><i style="width:250px"></i><span class="num">15,5%</span></div></td></tr><tr><td>SES</td><td class="r">1</td><td class="r">115,3</td><td class="r">137,3</td><td class="r">4,03</td><td><div class="mbar"><i style="width:380px"></i><span class="num">23,6%</span></div></td></tr><tr class="best"><td>Holt-Winters</td><td class="r">3</td><td class="r">29,0</td><td class="r">32,5</td><td class="r">1,01</td><td><div class="mbar"><i style="width:103px"></i><span class="num">6,4%</span><span class="flag">thấp nhất</span></div></td></tr><tr><td>ARIMA(1,1,1)</td><td class="r">3</td><td class="r">63,9</td><td class="r">88,1</td><td class="r">2,24</td><td><div class="mbar"><i style="width:204px"></i><span class="num">12,7%</span></div></td></tr><tr><td>SARIMA(0,1,1)(0,1,1)₁₂</td><td class="r">2</td><td class="r">39,5</td><td class="r">43,2</td><td class="r">1,38</td><td><div class="mbar"><i style="width:137px"></i><span class="num">8,5%</span></div></td></tr></tbody>
+  </table>
+  <p class="note rise d2" style="margin-top:28px; max-width:1500px">MASE = MAE ÷ MAE của Seasonal Naive một bước trên tập train; MASE &lt; 1 nghĩa là tốt hơn baseline mùa vụ trong mẫu. Đây là một lần chia train/test trên một chuỗi: kết quả để minh hoạ, muốn kết luận cần backtest nhiều điểm gốc (rolling origin).</p>
+  <div class="folio">11</div>
+  <aside class="speaker">Bảng theo thứ tự bậc thang. Holt-Winters nhân tính tốt nhất ở đây, SARIMA thứ hai. Chú ý: không phải mô hình nào phức tạp hơn cũng tốt hơn. ARIMA(1,1,1) có 3 tham số mà RMSE còn tệ hơn Seasonal Naive không có tham số nào. Nói rõ giới hạn: một chuỗi, một lần chia, chưa phải bằng chứng tổng quát.</aside>
+</section>
+
+<!-- 12 Why baselines -->
+<section class="slide night" aria-label="Vì sao baseline vẫn hữu ích">
+  <h2>Vì sao baseline đơn giản vẫn hữu ích</h2>
+  <div class="reasons">
+    <div class="rise d1"><div class="big">MASE</div><h3>Là thước đo tham chiếu</h3><p>Mô hình không thắng Seasonal Naive thì chưa đáng triển khai. MASE chính là sai số chia cho sai số của baseline.</p></div>
+    <div class="rise d2"><div class="big">α = 1,00</div><h3>Vạch trần độ phức tạp giả</h3><p>SES tự chọn α = 1, cho ra đúng dự báo của Naive. Có tham số không có nghĩa là học được thêm điều gì.</p></div>
+    <div class="rise d3"><div class="big">77,0 &lt; 88,1</div><h3>Đúng cấu trúc quan trọng hơn nhiều tham số</h3><p>RMSE của Seasonal Naive (0 tham số) thấp hơn ARIMA(1,1,1) bỏ qua mùa vụ.</p></div>
+    <div class="rise d4"><div class="big">0 tham số</div><h3>Rẻ, nhanh, khó overfit</h3><p>Chạy được cho hàng nghìn chuỗi, làm phương án dự phòng, và kiểm tra pipeline: mô hình thua baseline thường là dấu hiệu rò rỉ hay lỗi dữ liệu.</p></div>
+  </div>
+  <div class="folio">12</div>
+  <aside class="speaker">Thông điệp chính của bài. Baseline không phải để thắng, mà để mọi mô hình khác phải chứng minh giá trị so với nó. Các cuộc thi dự báo M của Makridakis cũng nhiều lần cho thấy phương pháp đơn giản hoặc kết hợp đơn giản thường ngang ngửa mô hình phức tạp.</aside>
+</section>
+
+<!-- 13 Selection -->
+<section class="slide" aria-label="Cách lựa chọn phương pháp">
+  <h2>Chọn phương pháp theo đặc điểm của chuỗi</h2>
+  <table class="wide rise d1">
+    <thead><tr><th style="width:640px">Đặc điểm chuỗi</th><th>Gợi ý</th></tr></thead>
+    <tbody>
+      <tr><td style="white-space:normal;font-weight:400">Không xu hướng, không mùa vụ</td><td>Naive, Mean, SES</td></tr>
+      <tr><td style="white-space:normal;font-weight:400">Có xu hướng, không mùa vụ</td><td>Drift, Holt (damped), ARIMA với <i>d</i> = 1</td></tr>
+      <tr><td style="white-space:normal;font-weight:400">Mùa vụ biên độ ổn định</td><td>Seasonal Naive làm baseline; Holt-Winters cộng tính; SARIMA</td></tr>
+      <tr><td style="white-space:normal;font-weight:400">Mùa vụ biên độ tăng theo mức</td><td>Holt-Winters nhân tính; SARIMA trên log <i>y</i></td></tr>
+      <tr><td style="white-space:normal;font-weight:400">Chuỗi ngắn, dưới 2 chu kỳ mùa</td><td>Naive, SES, Holt; tránh SARIMA</td></tr>
+      <tr><td style="white-space:normal;font-weight:400">Cần biến giải thích bên ngoài</td><td>ARIMAX / SARIMAX</td></tr>
+    </tbody>
+  </table>
+  <p class="text rise d2" style="margin-top:32px"><b>Quy trình:</b> vẽ và phân rã chuỗi → dựng baseline → thử 2–3 ứng viên → backtest rolling origin → chọn theo sai số ngoài mẫu (MASE), không so AIC giữa các họ mô hình.</p>
+  <div class="folio">13</div>
+  <aside class="speaker">Bắt đầu từ đặc điểm dữ liệu: có xu hướng không, có mùa vụ không, mùa vụ cộng hay nhân, chuỗi dài bao nhiêu. Lưu ý kỹ thuật: AIC chỉ so được giữa các mô hình cùng họ và cùng dữ liệu (ví dụ cùng mức sai phân); giữa ETS và ARIMA phải so bằng sai số trên dữ liệu kiểm tra.</aside>
+</section>
+
+<!-- 14 Pros and cons -->
+<section class="slide" aria-label="Ưu điểm và hạn chế">
+  <h2>Ưu điểm và hạn chế</h2>
+  <table class="wide rise d1">
+    <thead><tr><th style="width:360px">Phương pháp</th><th>Ưu điểm</th><th>Hạn chế</th></tr></thead>
+    <tbody>
+      <tr><td>Naive, Seasonal Naive</td><td>Không tham số, tức thì, dễ giải thích; baseline bắt buộc</td><td>Không học xu hướng; nhạy với nhiễu ở quan sát cuối</td></tr>
+      <tr><td>Exponential Smoothing</td><td>Trực quan (mức, xu hướng, mùa vụ); ổn định, nhanh, tốt cho nhiều chuỗi</td><td>Một mùa vụ duy nhất; không có biến ngoại sinh; giả định cấu trúc cố định</td></tr>
+      <tr><td>ARIMA</td><td>Nền tảng thống kê chặt; khoảng dự báo; mở rộng được với biến ngoại sinh</td><td>Cần chuỗi dừng; chọn bậc mất công; không có mùa vụ</td></tr>
+      <tr><td>SARIMA</td><td>Nắm cả xu hướng và mùa vụ với ít tham số</td><td>Cần nhiều chu kỳ dữ liệu; chậm với <i>m</i> lớn (như 168 giờ); chỉ một chu kỳ mùa; quan hệ tuyến tính</td></tr>
+    </tbody>
+  </table>
+  <div class="folio">14</div>
+  <aside class="speaker">Không có phương pháp tốt nhất cho mọi trường hợp. Phương pháp thống kê cổ điển mạnh ở chỗ ít dữ liệu vẫn chạy, giải thích được, có khoảng dự báo. Hạn chế chung: tuyến tính, đơn biến, một chu kỳ mùa. Khi có nhiều chu kỳ mùa (giờ, ngày, tuần) hoặc nhiều biến, các lab sau dùng mô hình học máy.</aside>
+</section>
+
+<!-- 15 Close -->
+<section class="slide night" aria-label="Kết luận">
+  <h2>Ba điều mang về</h2>
+  <ol class="points" style="gap:40px; max-width:1500px; margin-top:24px">
+    <li class="rise d1" style="font-size:36px">Luôn bắt đầu bằng <b>Naive / Seasonal Naive</b>: chúng là thước đo, không phải đối thủ.</li>
+    <li class="rise d2" style="font-size:36px">Chọn mô hình theo <b>cấu trúc dữ liệu</b> (xu hướng, mùa vụ cộng hay nhân), không theo độ phức tạp.</li>
+    <li class="rise d3" style="font-size:36px">Đánh giá bằng <b>sai số ngoài mẫu</b> và backtest, không chỉ bằng độ khớp trên tập train.</li>
+  </ol>
+  <p class="rise d4" style="margin-top:auto; color:var(--fc-night); font-size:60px; font-weight:700; letter-spacing:-0.02em">Cảm ơn · Hỏi đáp</p>
+  <div class="folio">15</div>
+  <aside class="speaker">Tóm tắt ba ý. Mời câu hỏi. Câu hỏi có thể gặp: vì sao Holt-Winters thắng SARIMA ở đây (một lần chia, một chuỗi; năm 1958 tăng chậm khiến SARIMA trên log hơi thấp); khi nào dùng damped trend; làm sao chọn m khi có nhiều chu kỳ mùa.</aside>
+</section>
+
+</main>
+</div>
+<div class="progress" id="progress"></div>
+<div class="notes" id="notes" role="region" aria-label="Ghi chú người trình bày"><div class="h">Ghi chú (N để ẩn)</div><div id="notesText"></div></div>
+<div class="hint" id="hint">← → chuyển slide · F toàn màn hình · N ghi chú</div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const progress = document.getElementById('progress');
+  const notes = document.getElementById('notes');
+  const notesText = document.getElementById('notesText');
+  let i = 0;
+
+  const fit = () => {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  };
+  const show = (n, push = true) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => {
+      el.classList.toggle('active', k === i);
+      el.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+    const a = slides[i].querySelector('aside.speaker');
+    notesText.textContent = a ? a.textContent : '';
+    if (push) history.replaceState(null, '', `#${i + 1}`);
+  };
+  const fromHash = () => parseInt(location.hash.slice(1), 10) - 1 || 0;
+
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => show(fromHash(), false));
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (k === 'n' || k === 'N') notes.classList.toggle('open');
+  });
+  document.getElementById('deck').addEventListener('click', (e) => {
+    if (e.target.closest('a, button, .notes')) return;
+    show(e.clientX > innerWidth / 3 ? i + 1 : i - 1);
+  });
+  let tx = null;
+  addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    tx = null;
+  });
+  setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 4000);
+  fit(); show(fromHash(), false);
+})();
+</script>
+</body>
+</html>
