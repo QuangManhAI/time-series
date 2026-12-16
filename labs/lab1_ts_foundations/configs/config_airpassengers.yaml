@@ -1,0 +1,30 @@
+# Lab 1 — AirPassengers end-to-end pipeline (Bronze -> Silver -> Gold -> baselines)
+dataset:
+  name: airpassengers
+  url: https://raw.githubusercontent.com/jbrownlee/Datasets/master/airline-passengers.csv
+  bronze_file: data/bronze/AirPassengers.csv
+  silver_file: data/silver/airpassengers_silver_monthly.csv
+  gold_file: data/gold/airpassengers_gold_monthly.csv
+  time_col: Month
+  value_col: Passengers
+  time_format: "%Y-%m"
+  target: passengers
+  freq: MS            # month start
+  timezone: UTC
+  seasonal_period: 12
+
+preprocessing:
+  impute_method: interpolate   # ffill | bfill | interpolate | rolling_mean
+
+features:
+  lags: [1, 2, 3, 12]          # monthly analogue of the slide's lag-1 / lag-7 / lag-30
+  rolling_windows: [3, 6, 12]
+  holiday_months: [12]
+
+evaluation:
+  test_size: 0.2               # 80% train / 20% test, chronological
+  backtest_folds: 4
+  backtest_window: 12          # each backtest fold forecasts one year
+
+output:
+  experiment_dir: labs/lab1_ts_foundations/experiments/airpassengers_baseline

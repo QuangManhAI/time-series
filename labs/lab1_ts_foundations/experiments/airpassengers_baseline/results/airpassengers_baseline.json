@@ -1,0 +1,260 @@
+{
+  "run_dir": "labs/lab1_ts_foundations/experiments/airpassengers_baseline/runs/20261216_201533_airpassengers_baseline",
+  "bronze_schema": {
+    "n_rows": 144,
+    "n_columns": 2,
+    "columns": [
+      "Month",
+      "Passengers"
+    ],
+    "dtypes": {
+      "Month": "object",
+      "Passengers": "object"
+    },
+    "blank_cells": {
+      "Month": 0,
+      "Passengers": 0
+    },
+    "head": [
+      {
+        "Month": "1949-01",
+        "Passengers": "112"
+      },
+      {
+        "Month": "1949-02",
+        "Passengers": "118"
+      },
+      {
+        "Month": "1949-03",
+        "Passengers": "132"
+      }
+    ],
+    "sha256": "8cb51be753a718d9be5d76d7e238cc224792754676adc21faa59e954b0201621"
+  },
+  "timestamp_report": {
+    "n_rows": 144,
+    "start": "1949-01-01T00:00:00+00:00",
+    "end": "1960-12-01T00:00:00+00:00",
+    "is_monotonic_increasing": true,
+    "n_duplicate_timestamps": 0,
+    "expected_freq": "MS",
+    "inferred_freq": "MS",
+    "n_missing_intervals": 0,
+    "missing_timestamps": []
+  },
+  "silver_quality": {
+    "n_imputed": 0,
+    "n_outlier_iqr": 0,
+    "n_outlier_rolling_z": 0,
+    "describe": {
+      "count": 144.0,
+      "mean": 280.3,
+      "std": 119.97,
+      "min": 104.0,
+      "25%": 180.0,
+      "50%": 265.5,
+      "75%": 360.5,
+      "max": 622.0
+    }
+  },
+  "stationarity": {
+    "raw": {
+      "n_obs": 144,
+      "adf_statistic": 0.8153688792060514,
+      "adf_pvalue": 0.991880243437641,
+      "kpss_statistic": 1.6513122354165206,
+      "kpss_pvalue": 0.01,
+      "is_stationary": false
+    },
+    "log": {
+      "n_obs": 144,
+      "adf_statistic": -1.7170170891069592,
+      "adf_pvalue": 0.422366774770392,
+      "kpss_statistic": 1.6686513235125748,
+      "kpss_pvalue": 0.01,
+      "is_stationary": false
+    },
+    "diff(1) of log": {
+      "n_obs": 143,
+      "adf_statistic": -2.7171305983881395,
+      "adf_pvalue": 0.07112054815085761,
+      "kpss_statistic": 0.03830446954674063,
+      "kpss_pvalue": 0.1,
+      "is_stationary": false
+    },
+    "diff(12) of log": {
+      "n_obs": 132,
+      "adf_statistic": -2.7095768189885736,
+      "adf_pvalue": 0.07239567181769409,
+      "kpss_statistic": 0.2918323624936068,
+      "kpss_pvalue": 0.1,
+      "is_stationary": false
+    },
+    "diff(1)+diff(12) of log": {
+      "n_obs": 131,
+      "adf_statistic": -4.443324941831117,
+      "adf_pvalue": 0.0002485912311384116,
+      "kpss_statistic": 0.07319096983125448,
+      "kpss_pvalue": 0.1,
+      "is_stationary": true
+    }
+  },
+  "gold": {
+    "n_rows": 132,
+    "columns": [
+      "passengers",
+      "passengers_lag_1",
+      "passengers_lag_2",
+      "passengers_lag_3",
+      "passengers_lag_12",
+      "passengers_roll_mean_3",
+      "passengers_roll_std_3",
+      "passengers_roll_min_3",
+      "passengers_roll_max_3",
+      "passengers_roll_mean_6",
+      "passengers_roll_std_6",
+      "passengers_roll_min_6",
+      "passengers_roll_max_6",
+      "passengers_roll_mean_12",
+      "passengers_roll_std_12",
+      "passengers_roll_min_12",
+      "passengers_roll_max_12",
+      "year",
+      "quarter",
+      "month",
+      "week",
+      "month_sin",
+      "month_cos",
+      "holiday_flag"
+    ],
+    "start": "1950-01-01T00:00:00+00:00",
+    "end": "1960-12-01T00:00:00+00:00"
+  },
+  "split": {
+    "train_rows": 106,
+    "test_rows": 26,
+    "train_end": "1958-10-01T00:00:00+00:00",
+    "test_start": "1958-11-01T00:00:00+00:00"
+  },
+  "test_metrics": {
+    "Naive (t-1)": {
+      "MAE": 43.73076923076923,
+      "RMSE": 50.946049895943844,
+      "MAPE": 9.897563165794782,
+      "SMAPE": 9.8409929743931,
+      "MASE": 1.50501998001998
+    },
+    "Seasonal naive (t-12)": {
+      "MAE": 44.15384615384615,
+      "RMSE": 48.03604415916801,
+      "MAPE": 9.786735371059475,
+      "SMAPE": 10.381611514665732,
+      "MASE": 1.5195804195804195
+    },
+    "Linear regression (log, lag features)": {
+      "MAE": 16.73271060780474,
+      "RMSE": 22.02728646061871,
+      "MAPE": 3.9280696571770974,
+      "SMAPE": 3.8770913877054975,
+      "MASE": 0.5758660144244488
+    }
+  },
+  "backtest": [
+    {
+      "model": "Seasonal naive (t-12)",
+      "MAE": 40.166666666666664,
+      "RMSE": 41.47489200307418,
+      "MAPE": 10.758631350996378,
+      "SMAPE": 11.381385558586443,
+      "MASE": 1.259033521985198,
+      "fold": 1,
+      "train_end": "1956-12",
+      "test_start": "1957-01",
+      "test_end": "1957-12"
+    },
+    {
+      "model": "Seasonal naive (t-12)",
+      "MAE": 12.583333333333334,
+      "RMSE": 17.012250488006185,
+      "MAPE": 3.135083321575869,
+      "SMAPE": 3.2200637925936535,
+      "MASE": 0.380352644836272,
+      "fold": 2,
+      "train_end": "1957-12",
+      "test_start": "1958-01",
+      "test_end": "1958-12"
+    },
+    {
+      "model": "Seasonal naive (t-12)",
+      "MAE": 47.333333333333336,
+      "RMSE": 49.25444142409901,
+      "MAPE": 11.057923788901132,
+      "SMAPE": 11.761417267580303,
+      "MASE": 1.5508532423208192,
+      "fold": 3,
+      "train_end": "1958-12",
+      "test_start": "1959-01",
+      "test_end": "1959-12"
+    },
+    {
+      "model": "Seasonal naive (t-12)",
+      "MAE": 47.833333333333336,
+      "RMSE": 50.708316214732804,
+      "MAPE": 9.987532920823485,
+      "SMAPE": 10.5718082574979,
+      "MASE": 1.4768439108061753,
+      "fold": 4,
+      "train_end": "1959-12",
+      "test_start": "1960-01",
+      "test_end": "1960-12"
+    },
+    {
+      "model": "Linear regression (log, lag features)",
+      "MAE": 11.430624457284273,
+      "RMSE": 13.941823625678051,
+      "MAPE": 3.110983809950824,
+      "SMAPE": 3.0860946223868804,
+      "MASE": 0.3582955859488322,
+      "fold": 1,
+      "train_end": "1956-12",
+      "test_start": "1957-01",
+      "test_end": "1957-12"
+    },
+    {
+      "model": "Linear regression (log, lag features)",
+      "MAE": 23.725773483582543,
+      "RMSE": 27.38891087137821,
+      "MAPE": 6.549803126730434,
+      "SMAPE": 6.290085421382587,
+      "MASE": 0.7171518433324697,
+      "fold": 2,
+      "train_end": "1957-12",
+      "test_start": "1958-01",
+      "test_end": "1958-12"
+    },
+    {
+      "model": "Linear regression (log, lag features)",
+      "MAE": 14.413086840953463,
+      "RMSE": 18.533967445037664,
+      "MAPE": 3.2021009890670435,
+      "SMAPE": 3.27816140289729,
+      "MASE": 0.47223765758755376,
+      "fold": 3,
+      "train_end": "1958-12",
+      "test_start": "1959-01",
+      "test_end": "1959-12"
+    },
+    {
+      "model": "Linear regression (log, lag features)",
+      "MAE": 15.858419026716083,
+      "RMSE": 20.217170407999447,
+      "MAPE": 3.218085372347109,
+      "SMAPE": 3.2530336311771055,
+      "MASE": 0.48962528727425303,
+      "fold": 4,
+      "train_end": "1959-12",
+      "test_start": "1960-01",
+      "test_end": "1960-12"
+    }
+  ]
+}

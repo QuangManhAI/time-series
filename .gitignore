@@ -69,5 +69,4 @@ logs/
 *.csv
 *.png
 *.pdf
-*.ipynb
 *.txt
