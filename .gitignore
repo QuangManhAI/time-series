@@ -62,3 +62,11 @@ logs/
 .env
 .env.*
 *.tar.gz
+
+# Internal business data (confidential, local only)
+/data/tpc-data/
+
+*.csv
+*.png
+*.pdf
+*.txt
