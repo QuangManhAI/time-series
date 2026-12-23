@@ -1447,6 +1447,9 @@
   {
    "month": "2026-03",
    "method": "Naive",
+   "MSE": 3489.68,
+   "MAE": 46.89,
+   "R2": -0.39,
    "MAPE": 78.2,
    "MASE": 1.85,
    "bias_total": 31.07
@@ -1454,6 +1457,9 @@
   {
    "month": "2026-03",
    "method": "Seasonal Naive",
+   "MSE": 1941.87,
+   "MAE": 34.34,
+   "R2": 0.23,
    "MAPE": 53.93,
    "MASE": 1.35,
    "bias_total": 23.06
@@ -1461,6 +1467,9 @@
   {
    "month": "2026-03",
    "method": "SES",
+   "MSE": 3266.74,
+   "MAE": 45.05,
+   "R2": -0.3,
    "MAPE": 74.53,
    "MASE": 1.78,
    "bias_total": 27.27
@@ -1468,6 +1477,9 @@
   {
    "month": "2026-03",
    "method": "Holt-Winters",
+   "MSE": 1107.04,
+   "MAE": 26.9,
+   "R2": 0.56,
    "MAPE": 37.85,
    "MASE": 1.06,
    "bias_total": 19.47
@@ -1475,6 +1487,9 @@
   {
    "month": "2026-03",
    "method": "ARIMA(1,1,1)",
+   "MSE": 3007.91,
+   "MAE": 43.18,
+   "R2": -0.19,
    "MAPE": 70.01,
    "MASE": 1.7,
    "bias_total": 22.07
@@ -1482,6 +1497,9 @@
   {
    "month": "2026-03",
    "method": "SARIMA",
+   "MSE": 972.96,
+   "MAE": 22.59,
+   "R2": 0.61,
    "MAPE": 31.94,
    "MASE": 0.89,
    "bias_total": 14.64
@@ -1489,6 +1507,9 @@
   {
    "month": "2026-03",
    "method": "XGBoost",
+   "MSE": 718.04,
+   "MAE": 19.94,
+   "R2": 0.72,
    "MAPE": 32.99,
    "MASE": 0.79,
    "bias_total": 9.59
@@ -1496,6 +1517,9 @@
   {
    "month": "2026-03",
    "method": "Store forecast",
+   "MSE": 531.43,
+   "MAE": 17.1,
+   "R2": 0.79,
    "MAPE": 21.28,
    "MASE": 0.67,
    "bias_total": -1.73
@@ -1503,6 +1527,9 @@
   {
    "month": "2026-04",
    "method": "Naive",
+   "MSE": 1958.31,
+   "MAE": 38.32,
+   "R2": -0.01,
    "MAPE": 42.28,
    "MASE": 1.51,
    "bias_total": -3.44
@@ -1510,6 +1537,9 @@
   {
    "month": "2026-04",
    "method": "Seasonal Naive",
+   "MSE": 1123.83,
+   "MAE": 22.49,
+   "R2": 0.42,
    "MAPE": 20.82,
    "MASE": 0.89,
    "bias_total": -15.01
@@ -1517,6 +1547,9 @@
   {
    "month": "2026-04",
    "method": "SES",
+   "MSE": 2192.77,
+   "MAE": 40.17,
+   "R2": -0.13,
    "MAPE": 39.31,
    "MASE": 1.59,
    "bias_total": -14.2
@@ -1524,6 +1557,9 @@
   {
    "month": "2026-04",
    "method": "Holt-Winters",
+   "MSE": 840.89,
+   "MAE": 19.03,
+   "R2": 0.57,
    "MAPE": 15.58,
    "MASE": 0.75,
    "bias_total": -12.51
@@ -1531,6 +1567,9 @@
   {
    "month": "2026-04",
    "method": "ARIMA(1,1,1)",
+   "MSE": 1946.39,
+   "MAE": 38.23,
+   "R2": -0.0,
    "MAPE": 43.07,
    "MASE": 1.51,
    "bias_total": -1.43
@@ -1538,6 +1577,9 @@
   {
    "month": "2026-04",
    "method": "SARIMA",
+   "MSE": 657.75,
+   "MAE": 17.35,
+   "R2": 0.66,
    "MAPE": 16.97,
    "MASE": 0.68,
    "bias_total": -2.14
@@ -1545,6 +1587,9 @@
   {
    "month": "2026-04",
    "method": "XGBoost",
+   "MSE": 642.41,
+   "MAE": 17.14,
+   "R2": 0.67,
    "MAPE": 14.39,
    "MASE": 0.68,
    "bias_total": -9.26
@@ -1552,6 +1597,9 @@
   {
    "month": "2026-04",
    "method": "Store forecast",
+   "MSE": 498.31,
+   "MAE": 16.36,
+   "R2": 0.74,
    "MAPE": 15.38,
    "MASE": 0.65,
    "bias_total": -7.2
@@ -1559,6 +1607,9 @@
   {
    "month": "2026-05",
    "method": "Naive",
+   "MSE": 3638.62,
+   "MAE": 49.52,
+   "R2": -0.96,
    "MAPE": 62.53,
    "MASE": 1.99,
    "bias_total": 34.64
@@ -1566,6 +1617,9 @@
   {
    "month": "2026-05",
    "method": "Seasonal Naive",
+   "MSE": 2138.19,
+   "MAE": 38.24,
+   "R2": -0.15,
    "MAPE": 43.27,
    "MASE": 1.53,
    "bias_total": 10.58
@@ -1573,6 +1627,9 @@
   {
    "month": "2026-05",
    "method": "SES",
+   "MSE": 1904.23,
+   "MAE": 35.77,
+   "R2": -0.03,
    "MAPE": 41.03,
    "MASE": 1.43,
    "bias_total": 5.77
@@ -1580,6 +1637,9 @@
   {
    "month": "2026-05",
    "method": "Holt-Winters",
+   "MSE": 1677.87,
+   "MAE": 36.57,
+   "R2": 0.1,
    "MAPE": 38.83,
    "MASE": 1.47,
    "bias_total": 25.75
@@ -1587,6 +1647,9 @@
   {
    "month": "2026-05",
    "method": "ARIMA(1,1,1)",
+   "MSE": 1959.21,
+   "MAE": 35.97,
+   "R2": -0.06,
    "MAPE": 35.55,
    "MASE": 1.44,
    "bias_total": -8.85
@@ -1594,6 +1657,9 @@
   {
    "month": "2026-05",
    "method": "SARIMA",
+   "MSE": 775.58,
+   "MAE": 20.98,
+   "R2": 0.58,
    "MAPE": 18.49,
    "MASE": 0.84,
    "bias_total": -5.03
@@ -1601,6 +1667,9 @@
   {
    "month": "2026-05",
    "method": "XGBoost",
+   "MSE": 1080.36,
+   "MAE": 26.6,
+   "R2": 0.42,
    "MAPE": 22.57,
    "MASE": 1.07,
    "bias_total": -16.04
@@ -1608,6 +1677,9 @@
   {
    "month": "2026-05",
    "method": "Store forecast",
+   "MSE": 553.5,
+   "MAE": 17.41,
+   "R2": 0.7,
    "MAPE": 14.02,
    "MASE": 0.7,
    "bias_total": -6.51
@@ -1615,6 +1687,9 @@
   {
    "month": "2026-06",
    "method": "Naive",
+   "MSE": 3937.63,
+   "MAE": 50.96,
+   "R2": -1.07,
    "MAPE": 64.44,
    "MASE": 2.02,
    "bias_total": 37.95
@@ -1622,6 +1697,9 @@
   {
    "month": "2026-06",
    "method": "Seasonal Naive",
+   "MSE": 1745.31,
+   "MAE": 35.67,
+   "R2": 0.08,
    "MAPE": 35.17,
    "MASE": 1.41,
    "bias_total": 16.53
@@ -1629,6 +1707,9 @@
   {
    "month": "2026-06",
    "method": "SES",
+   "MSE": 2438.75,
+   "MAE": 41.16,
+   "R2": -0.28,
    "MAPE": 50.02,
    "MASE": 1.63,
    "bias_total": 19.52
@@ -1636,6 +1717,9 @@
   {
    "month": "2026-06",
    "method": "Holt-Winters",
+   "MSE": 1340.52,
+   "MAE": 31.21,
+   "R2": 0.29,
    "MAPE": 30.91,
    "MASE": 1.23,
    "bias_total": 13.39
@@ -1643,6 +1727,9 @@
   {
    "month": "2026-06",
    "method": "ARIMA(1,1,1)",
+   "MSE": 1885.25,
+   "MAE": 38.16,
+   "R2": 0.01,
    "MAPE": 39.48,
    "MASE": 1.51,
    "bias_total": -1.03
@@ -1650,6 +1737,9 @@
   {
    "month": "2026-06",
    "method": "SARIMA",
+   "MSE": 1143.35,
+   "MAE": 23.94,
+   "R2": 0.4,
    "MAPE": 18.78,
    "MASE": 0.95,
    "bias_total": -6.7
@@ -1657,6 +1747,9 @@
   {
    "month": "2026-06",
    "method": "XGBoost",
+   "MSE": 1087.01,
+   "MAE": 21.55,
+   "R2": 0.43,
    "MAPE": 15.75,
    "MASE": 0.85,
    "bias_total": -8.4
@@ -1664,6 +1757,9 @@
   {
    "month": "2026-06",
    "method": "Store forecast",
+   "MSE": 721.25,
+   "MAE": 21.03,
+   "R2": 0.62,
    "MAPE": 18.95,
    "MASE": 0.83,
    "bias_total": 0.16
@@ -1671,6 +1767,9 @@
   {
    "month": "2026-07",
    "method": "Naive",
+   "MSE": 3241.88,
+   "MAE": 47.57,
+   "R2": -1.84,
    "MAPE": 62.37,
    "MASE": 1.88,
    "bias_total": 43.77
@@ -1678,6 +1777,9 @@
   {
    "month": "2026-07",
    "method": "Seasonal Naive",
+   "MSE": 409.8,
+   "MAE": 15.69,
+   "R2": 0.64,
    "MAPE": 16.39,
    "MASE": 0.62,
    "bias_total": 10.76
@@ -1685,6 +1787,9 @@
   {
    "month": "2026-07",
    "method": "SES",
+   "MSE": 1247.87,
+   "MAE": 30.42,
+   "R2": -0.09,
    "MAPE": 37.05,
    "MASE": 1.2,
    "bias_total": 9.84
@@ -1692,6 +1797,9 @@
   {
    "month": "2026-07",
    "method": "Holt-Winters",
+   "MSE": 358.52,
+   "MAE": 15.62,
+   "R2": 0.69,
    "MAPE": 16.95,
    "MASE": 0.62,
    "bias_total": 12.92
@@ -1699,6 +1807,9 @@
   {
    "month": "2026-07",
    "method": "ARIMA(1,1,1)",
+   "MSE": 1296.84,
+   "MAE": 30.49,
+   "R2": -0.14,
    "MAPE": 37.91,
    "MASE": 1.2,
    "bias_total": 12.2
@@ -1706,6 +1817,9 @@
   {
    "month": "2026-07",
    "method": "SARIMA",
+   "MSE": 288.65,
+   "MAE": 13.83,
+   "R2": 0.75,
    "MAPE": 14.82,
    "MASE": 0.55,
    "bias_total": 11.57
@@ -1713,6 +1827,9 @@
   {
    "month": "2026-07",
    "method": "XGBoost",
+   "MSE": 150.78,
+   "MAE": 10.42,
+   "R2": 0.87,
    "MAPE": 10.85,
    "MASE": 0.41,
    "bias_total": -0.28
@@ -1720,6 +1837,9 @@
   {
    "month": "2026-07",
    "method": "Store forecast",
+   "MSE": 144.61,
+   "MAE": 9.77,
+   "R2": 0.87,
    "MAPE": 9.47,
    "MASE": 0.39,
    "bias_total": -0.64
@@ -1727,6 +1847,9 @@
   {
    "month": "2026-08",
    "method": "Naive",
+   "MSE": 1714.28,
+   "MAE": 35.28,
+   "R2": -0.69,
    "MAPE": 32.64,
    "MASE": 1.44,
    "bias_total": -25.49
@@ -1734,6 +1857,9 @@
   {
    "month": "2026-08",
    "method": "Seasonal Naive",
+   "MSE": 271.22,
+   "MAE": 12.54,
+   "R2": 0.73,
    "MAPE": 12.48,
    "MASE": 0.51,
    "bias_total": -8.3
@@ -1741,6 +1867,9 @@
   {
    "month": "2026-08",
    "method": "SES",
+   "MSE": 1117.41,
+   "MAE": 29.81,
+   "R2": -0.1,
    "MAPE": 32.25,
    "MASE": 1.22,
    "bias_total": -9.78
@@ -1748,6 +1877,9 @@
   {
    "month": "2026-08",
    "method": "Holt-Winters",
+   "MSE": 263.63,
+   "MAE": 11.25,
+   "R2": 0.74,
    "MAPE": 11.8,
    "MASE": 0.46,
    "bias_total": -6.21
@@ -1755,6 +1887,9 @@
   {
    "month": "2026-08",
    "method": "ARIMA(1,1,1)",
+   "MSE": 1066.76,
+   "MAE": 27.4,
+   "R2": -0.05,
    "MAPE": 35.54,
    "MASE": 1.12,
    "bias_total": 6.79
@@ -1762,6 +1897,9 @@
   {
    "month": "2026-08",
    "method": "SARIMA",
+   "MSE": 268.26,
+   "MAE": 12.45,
+   "R2": 0.74,
    "MAPE": 13.63,
    "MASE": 0.51,
    "bias_total": 7.97
@@ -1769,6 +1907,9 @@
   {
    "month": "2026-08",
    "method": "XGBoost",
+   "MSE": 239.67,
+   "MAE": 11.41,
+   "R2": 0.76,
    "MAPE": 11.62,
    "MASE": 0.47,
    "bias_total": -3.31
@@ -1776,6 +1917,9 @@
   {
    "month": "2026-08",
    "method": "Store forecast",
+   "MSE": 189.33,
+   "MAE": 9.77,
+   "R2": 0.81,
    "MAPE": 10.9,
    "MASE": 0.4,
    "bias_total": -0.03
@@ -1783,35 +1927,59 @@
  ],
  "summary": {
   "Naive": {
+   "MSE": 2996.73,
+   "MAE": 44.76,
    "MAPE": 57.08,
+   "R2": -0.83,
    "MASE": 1.78
   },
   "Seasonal Naive": {
+   "MSE": 1271.7,
+   "MAE": 26.5,
    "MAPE": 30.34,
+   "R2": 0.33,
    "MASE": 1.05
   },
   "SES": {
+   "MSE": 2027.96,
+   "MAE": 37.06,
    "MAPE": 45.7,
+   "R2": -0.15,
    "MASE": 1.47
   },
   "Holt-Winters": {
+   "MSE": 931.41,
+   "MAE": 23.43,
    "MAPE": 25.32,
+   "R2": 0.49,
    "MASE": 0.93
   },
   "ARIMA(1,1,1)": {
+   "MSE": 1860.39,
+   "MAE": 35.57,
    "MAPE": 43.59,
+   "R2": -0.07,
    "MASE": 1.41
   },
   "SARIMA": {
+   "MSE": 684.43,
+   "MAE": 18.52,
    "MAPE": 19.1,
+   "R2": 0.62,
    "MASE": 0.74
   },
   "XGBoost": {
+   "MSE": 653.05,
+   "MAE": 17.84,
    "MAPE": 18.03,
+   "R2": 0.64,
    "MASE": 0.71
   },
   "Store forecast": {
+   "MSE": 439.74,
+   "MAE": 15.24,
    "MAPE": 15.0,
+   "R2": 0.76,
    "MASE": 0.61
   }
  },

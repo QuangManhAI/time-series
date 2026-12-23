@@ -155,11 +155,16 @@ def forecast_methods(train: pd.Series, horizon: int) -> Dict[str, np.ndarray]:
     return out
 
 
-def score(actual: np.ndarray, forecast: np.ndarray, train: np.ndarray) -> Dict[str, float]:
-    """MAPE (%), MASE (scaled by in-sample weekly seasonal-naive MAE) and month-total bias (%)."""
+def score(actual: np.ndarray, forecast: np.ndarray, train: np.ndarray, base: float) -> Dict[str, float]:
+    """MSE and MAE (index units, `base` = 100), MAPE (%), R2 against the test-month mean,
+    MASE (scaled by in-sample weekly seasonal-naive MAE) and month-total bias (%)."""
     err = actual - forecast
+    err_index = to_index(err, base)
     scale = np.mean(np.abs(train[SEASON:] - train[:-SEASON]))
     return {
+        "MSE": float(np.mean(err_index ** 2)),
+        "MAE": float(np.mean(np.abs(err_index))),
+        "R2": float(1 - np.sum(err ** 2) / np.sum((actual - actual.mean()) ** 2)),
         "MAPE": float(100 * np.mean(np.abs(err) / actual)),
         "MASE": float(np.mean(np.abs(err)) / scale),
         "bias_total": float(100 * (forecast.sum() / actual.sum() - 1)),
@@ -167,7 +172,8 @@ def score(actual: np.ndarray, forecast: np.ndarray, train: np.ndarray) -> Dict[s
 
 
 def backtest(df: pd.DataFrame, months: List[str] = TEST_MONTHS) -> pd.DataFrame:
-    """One row per (month, method) with MAPE, MASE and month-total bias."""
+    """One row per (month, method) with MSE, MAE, MAPE, R2, MASE and month-total bias."""
+    base = df.loc["2025", "sales"].mean()
     rows = []
     for month in months:
         start = pd.Timestamp(month + "-01")
@@ -176,11 +182,14 @@ def backtest(df: pd.DataFrame, months: List[str] = TEST_MONTHS) -> pd.DataFrame:
         fcs = forecast_methods(train, len(test))
         fcs["Store forecast"] = df.loc[month, "store_fc"].to_numpy(dtype=float)
         for name, fc in fcs.items():
-            rows.append({"month": month, "method": name, **score(test.to_numpy(), fc, train.to_numpy())})
+            rows.append({"month": month, "method": name, **score(test.to_numpy(), fc, train.to_numpy(), base)})
     return pd.DataFrame(rows)
 
 
 SARIMA_CANDIDATES = [(1, 0, 0), (0, 0, 1), (1, 0, 1), (2, 0, 0), (2, 0, 1)]
+# A normal Sunday and a public holiday: worked examples of y = T + S + R.
+STL_EXAMPLES = ["2025-09-14", "2025-09-02"]
+ARIMA_CANDIDATES = [(0, 1, 1), (1, 1, 1), (2, 1, 1), (1, 1, 2), (0, 1, 2)]
 ACF_LAGS = [1, 2, 3, 7, 14, 21, 28]
 
 
@@ -196,8 +205,10 @@ def describe_series(sales: pd.Series) -> dict:
         "stl_season_by_dow": [float(v) for v in stl.seasonal.groupby(sales.index.dayofweek).mean()],
         "stl_trend_by_year": {str(y): float(v) for y, v in stl.trend.groupby(sales.index.year).mean().items()},
         "stl_resid_top": {str(d.date()): float(v) for d, v in resid.abs().nlargest(5).items()},
+        "stl_examples": {d: {"y": float(sales[d]), "T": float(stl.trend[d]), "S": float(stl.seasonal[d]), "R": float(resid[d])}
+                         for d in STL_EXAMPLES if d in sales.index},
     }
-    for name, x in (("raw", sales), ("diff7", sales.diff(SEASON).dropna())):
+    for name, x in (("raw", sales), ("diff1", sales.diff().dropna()), ("diff7", sales.diff(SEASON).dropna())):
         a = acf(x, nlags=28)
         p = pacf(x, nlags=28, method="ywm")
         out[f"acf_{name}"] = {k: float(a[k]) for k in ACF_LAGS}
@@ -254,9 +265,26 @@ def describe_business(df: pd.DataFrame, target: float) -> dict:
     }
 
 
+def describe_arima(sales: pd.Series, base: float) -> dict:
+    """AIC (full series, index units) and mean backtest MAPE (fitted on VND, like backtest())
+    of non-seasonal ARIMA(p,1,q) candidates."""
+    index = sales / base * 100
+    out = {}
+    for order in ARIMA_CANDIDATES:
+        mape = []
+        for month in TEST_MONTHS:
+            train = sales.loc[: pd.Timestamp(month + "-01") - pd.Timedelta(days=1)]
+            test = sales.loc[month].to_numpy()
+            fc = SARIMAX(train, order=order).fit(disp=False).forecast(len(test)).to_numpy()
+            mape.append(100 * np.mean(np.abs(test - fc) / test))
+        out[str(order)] = {"aic": float(SARIMAX(index, order=order).fit(disp=False).aic), "mape": float(np.mean(mape))}
+    return out
+
+
 def write_eda(df: pd.DataFrame) -> dict:
     base = df.loc["2025", "sales"].mean()
     eda = describe_series(df["sales"] / base * 100)
+    eda["arima_candidates"] = describe_arima(df["sales"], base)
     eda["biz"] = describe_business(df, col_target())
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (RESULTS_DIR / "eda.json").write_text(json.dumps(eda, ensure_ascii=False, indent=1))
@@ -268,7 +296,7 @@ def run() -> dict:
     df = load_sales()
     base = df.loc["2025", "sales"].mean()
     bt = backtest(df)
-    summary = bt.groupby("method")[["MAPE", "MASE"]].mean().reindex(ALL_METHODS + ["Store forecast"])
+    summary = bt.groupby("method")[["MSE", "MAE", "MAPE", "R2", "MASE"]].mean().reindex(ALL_METHODS + ["Store forecast"])
     wins = bt[bt.method.isin(METHODS)].loc[lambda d: d.groupby("month").MAPE.idxmin()]
     wins_all = bt[bt.method.isin(ALL_METHODS)].loc[lambda d: d.groupby("month").MAPE.idxmin()]
 
@@ -293,7 +321,7 @@ def run() -> dict:
         train = df.loc[: start - pd.Timedelta(days=1), "sales"]
         test = df.loc[month, "sales"].to_numpy()
         fc = xgb_forecast(train, len(test), holidays=False)
-        abl.append({"month": month, **score(test, fc, train.to_numpy())})
+        abl.append({"month": month, **score(test, fc, train.to_numpy(), base)})
     abl = pd.DataFrame(abl)
     _, model, cols = xgb_forecast(train, len(test), return_model=True)
     gain = pd.Series(model.get_booster().get_score(importance_type="gain")).reindex(cols).fillna(0)

@@ -18,10 +18,13 @@ Placeholders in the template:
     {{AVG:Method}}            mean MAPE over the 6 test months
     {{M8:Method}}             MAPE in August 2026
     {{MON:YYYY-MM:Method}}    MAPE in that month
-    {{MASE:Method}}           mean MASE
+    {{MET:MSE|MAE|MAPE|R2:Method}} mean of that metric over the 6 test months
+    {{METRICS}}               table of the 4 metrics for the 7 models (best value marked)
     {{ABL:MAPE|MASE|YYYY-MM}} XGBoost without the holiday flag
     {{EDA:[neg:]a.b.c|d}}     a value from eda.json (STL, ACF/PACF, AIC, business facts) with d decimals
     {{EX:[+]a.b|d}}           a value from explain.json (formula slides); + shows the sign
+    {{PVAL:a.b}}              a p-value from explain.json ("< 0,001" when tiny)
+    {{IDXPCT:key}}            how far an index value in explain.json is from 100, in %
     {{BARS:model}}            weight of each of the last 28 days in the 01/08 forecast
     {{TREEPATH}}              path of 01/08 through the first XGBoost tree
     {{CRISP:n}}               the CRISP-DM phase strip with phase n (1-5) highlighted
@@ -76,7 +79,8 @@ def fonts_css() -> str:
 def scalars(s: dict) -> dict:
     dow = s["dow_index"]
     models = [m for m in s["summary"] if m != "Store forecast"]
-    beat = sum(1 for m in models if s["summary"][m]["MASE"] < 1)
+    sm, ref = s["summary"], s["summary"]["Seasonal Naive"]
+    beat = sum(1 for m in models if all(sm[m][k] < ref[k] for k in ("MSE", "MAE", "MAPE")) and sm[m]["R2"] > ref["R2"])
     return {
         "N_DAYS": str(s["n_days"]),
         "GROWTH": vn(s["growth_2026_vs_2025_pct"]),
@@ -182,6 +186,24 @@ def render_tex(page: str) -> str:
                   page, flags=re.S)
 
 
+METRIC_DIGITS = {"MSE": 0, "MAE": 1, "MAPE": 1, "R2": 2}
+FAMILY = {"Naive": "y", "Seasonal Naive": "y", "SES": "g", "Holt-Winters": "g", "ARIMA(1,1,1)": "b", "SARIMA": "b", "XGBoost": "r"}
+
+
+def metrics_table(s: dict) -> str:
+    """7 models x 4 metrics (mean of the 6 test months), worst MSE first."""
+    sm = {m: s["summary"][m] for m in FAMILY}
+    best = {k: (max if k == "R2" else min)(v[k] for v in sm.values()) for k in METRIC_DIGITS}
+    rows = []
+    for m in sorted(sm, key=lambda m: -sm[m]["MSE"]):
+        cells = "".join(
+            f'<td class="num{" best" if sm[m][k] == best[k] else ""}{" neg" if k == "R2" and sm[m][k] < 0 else ""}">'
+            f'{vn(sm[m][k], d)}{"%" if k == "MAPE" else ""}</td>' for k, d in METRIC_DIGITS.items())
+        ref = m == "Seasonal Naive"
+        rows.append(f'<tr class="{"ref" if ref else ""}"><td><span class="dot {FAMILY[m]}"></span>{m}{" (mốc)" if ref else ""}</td>{cells}</tr>')
+    return "".join(rows)
+
+
 DOW = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
 
 
@@ -238,8 +260,11 @@ def main() -> None:
             return b64(FIG_DIR / f"{rest}.png", "image/png")
         if kind == "AVG":
             return vn(s["summary"][rest]["MAPE"])
-        if kind == "MASE":
-            return vn(s["summary"][rest]["MASE"], 2)
+        if kind == "MET":
+            metric, _, method = rest.partition(":")
+            return vn(s["summary"][method][metric], METRIC_DIGITS[metric])
+        if kind == "METRICS":
+            return metrics_table(s)
         if kind == "ABL":  # XGBoost without the holiday flag: MAPE, MASE or a month
             abl = s["xgb_no_holiday"]
             return vn(abl[rest] if rest in ("MAPE", "MASE") else abl["by_month"][rest], 2 if rest == "MASE" else 1)
@@ -268,6 +293,13 @@ def main() -> None:
                 val = val[part]
             text = vn(val, int(digits or 1))
             return "+" + text if path.startswith("+") and val > 0 else text
+        if kind == "PVAL":  # p-value from explain.json
+            val = ex
+            for part in rest.split("."):
+                val = val[part]
+            return "&lt; 0,001" if val < 0.001 else vn(val, 3)
+        if kind == "IDXPCT":  # distance of an index value from 100, in %
+            return vn(abs(round(ex[rest]) - 100), 0)
         if kind == "BARS":
             return weight_bars(ex, rest)
         if kind == "TREEPATH":

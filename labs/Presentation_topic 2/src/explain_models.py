@@ -15,6 +15,8 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from statsmodels.stats.diagnostic import acorr_ljungbox
+from statsmodels.tsa.stattools import acf
 
 import sales_forecast as sf
 
@@ -91,12 +93,21 @@ def explain() -> dict:
     d1, eps = ix(y.iloc[-1] - y.iloc[-2]), ix(ar.resid.iloc[-1])
     out["arima"] = {"phi": phi, "theta": theta, "diff": d1, "eps": eps, "ar_part": phi * d1, "ma_part": theta * eps}
 
+    # Lag-7 autocorrelation: the ordinary difference keeps the weekly pattern, and so do the residuals.
+    out["arima"]["acf7_diff1"] = float(acf(y.diff().dropna(), nlags=7)[7])
+    out["arima"]["acf7_resid"] = float(acf(ar.resid.iloc[2:], nlags=7)[7])
+
     sa = sf.SARIMAX(y, order=(1, 0, 1), seasonal_order=(0, 1, 1, sf.SEASON)).fit(disp=False)
     phi, theta, big = (float(sa.params[k]) for k in ("ar.L1", "ma.L1", "ma.S.L7"))
     w1, e1, e7, e8 = ix(y.iloc[-1] - y.iloc[-8]), *(ix(sa.resid.iloc[-k]) for k in (1, 7, 8))
     out["sarima"] = {"phi": phi, "theta": theta, "Theta": big, "w": w1, "e1": e1, "e7": e7, "e8": e8,
                      "ar_part": phi * w1, "ma_part": theta * e1, "sma_part": big * e7 + theta * big * e8,
                      "short_part": phi * w1 + theta * e1}
+
+    # Ljung-Box on the residuals: H0 = no autocorrelation up to lag 14 (two weeks).
+    for name, res, burn, n_par in (("arima", ar, 2, 2), ("sarima", sa, 8, 3)):
+        lb = acorr_ljungbox(res.resid.iloc[burn:], lags=[2 * sf.SEASON], model_df=n_par)
+        out[name]["lb_p"] = float(lb["lb_pvalue"].iloc[0])
 
     out["weights"] = {"naive": w_naive, "snaive": w_snaive, "ses": w_ses, "hw": w_hw,
                       "arima": sarimax_weights(ar, y), "sarima": sarimax_weights(sa, y)}
