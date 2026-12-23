@@ -298,6 +298,45 @@ table.cols5 td { padding: 22px 24px 22px 0; }
 .formula .k .tex.i, .defs .tex.i { color: var(--ink); }
 .prep.steps .tex.i { color: inherit; }
 .formula .tex + .tex { margin-top: 6px; }
+
+/* ---- Formula slides: one column per term, then the weight of each past day ---- */
+.fx { border-left: 28px solid var(--c); padding-left: 76px; }
+.fx.y { --c: var(--yellow); } .fx.g { --c: var(--green); } .fx.b { --c: var(--blue); } .fx.r { --c: var(--red); }
+.fx .lead { font-size: 32px; margin-top: 14px; max-width: none; text-wrap: wrap; }
+.panel.g .formula { margin-top: 20px; padding: 18px 28px; }
+.panel.g pre.code { margin-top: 14px; padding: 14px 24px; font-size: 21px; line-height: 1.42; }
+.eqn { display: flex; align-items: stretch; gap: 18px; margin-top: 26px; }
+.eqn > div { flex: 1 1 0; min-width: 0; background: var(--paper-2); border-top: 10px solid var(--c); padding: 20px 26px 22px; display: flex; flex-direction: column; }
+.eqn > div.res { background: var(--ink); border-top-color: var(--ink); flex: 0 0 330px; }
+.eqn > div.res .tex, .eqn > div.res h3, .eqn > div.res p, .eqn > div.res .v { color: var(--paper); }
+.eqn > div.big { flex-grow: 1.35; }
+.eqn > .op { flex: 0 0 auto; background: none; border: 0; padding: 0; font-size: 52px; font-weight: 700; justify-content: center; }
+.eqn .tex { height: 62px; margin: 0; display: flex; align-items: center; }
+.eqn p .tex { display: inline-block; height: auto; }
+.eqn h3 { font-size: 28px; margin-top: 12px; }
+.eqn p { font-size: 24px; line-height: 1.4; margin-top: 6px; }
+.eqn .v { margin-top: auto; padding-top: 14px; font-size: 46px; line-height: 1.1; }
+.eqn .how { font-size: 21px; font-weight: 500; color: var(--ink-3); margin-top: 2px; }
+.eqn > div.res .how { color: #C9C5BA; }
+.barsT { display: flex; justify-content: space-between; align-items: baseline; margin-top: 26px; white-space: nowrap; }
+.barsT h3 { font-size: 28px; } .barsT p { font-size: 23px; }
+.bars { display: flex; gap: 6px; margin-top: 8px; }
+.bars > div { flex: 1 1 0; min-width: 0; text-align: center; }
+.bars .up { display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 2px solid var(--ink); }
+.bars .dn { height: 26px; }
+.bars i { display: block; background: var(--c); }
+.bars .same i { background: var(--ink); }
+.bars .val { font-size: 19px; font-weight: 700; line-height: 1.3; }
+.bars .d { font-size: 18px; font-weight: 600; color: var(--ink-3); }
+.bars .same .d { color: var(--ink); font-weight: 800; }
+.bars .dt { font-size: 15px; color: var(--ink-3); white-space: nowrap; }
+.bars > div.tg { flex: 0 0 104px; margin-left: 14px; }
+.bars .tg .up i { background: none; border: 3px dashed var(--ink); border-bottom: 0; display: grid; place-items: center; font-style: normal; font-size: 48px; font-weight: 800; }
+.tpath { display: flex; align-items: stretch; gap: 14px; margin-top: 18px; }
+.tpath > div { flex: 1 1 0; background: var(--paper-2); padding: 18px 22px; }
+.tpath > .ar { flex: 0 0 auto; background: none; padding: 0; align-self: center; font-size: 34px; font-weight: 800; }
+.tpath > .leaf { background: var(--c); color: #fff; }
+.tpath p { font-size: 24px; } .tpath .v { font-size: 34px; margin-top: 8px; } .tpath .leaf p { color: #fff; }
 </style>
 </head>
 <body>
@@ -309,7 +348,7 @@ table.cols5 td { padding: 22px 24px 22px 0; }
   <div class="cover">
     <div>
       <h1>Dự báo thống kê: từ Naive đến SARIMA</h1>
-      <p class="sub">Năm phương pháp thống kê và một mô hình học máy, thử trên doanh số thật của một cửa hàng ăn uống, {{N_DAYS}} ngày.</p>
+      <p class="sub">Sáu phương pháp thống kê và một mô hình học máy, thử trên doanh số thật của một cửa hàng ăn uống, {{N_DAYS}} ngày.</p>
       <p class="who">Nhóm 1 · 16/12/2026</p>
     </div>
     <div class="blocks" aria-label="Bốn màu của bài">
@@ -328,10 +367,10 @@ table.cols5 td { padding: 22px 24px 22px 0; }
   <h2>Năm phần, đi từ câu hỏi đến thảo luận</h2>
   <ol class="agenda">
     <li><span class="rn">I</span><div><h3>Đặt vấn đề<span class="phtag">Business Understanding · Data Understanding · Data Preparation</span></h3><p>Cửa hàng cần dự báo gì, dữ liệu có gì, chuẩn bị ra sao.</p></div><span class="pg">03–13</span></li>
-    <li><span class="rn">II</span><div><h3>Khái niệm và phương pháp<span class="phtag">Modeling</span></h3><p class="fam"><span><span class="dot y"></span>Naive, Seasonal Naive</span><span><span class="dot g"></span>SES, Holt-Winters</span><span><span class="dot b"></span>ARIMA, SARIMA</span><span><span class="dot r"></span>XGBoost</span></p></div><span class="pg">14–21</span></li>
-    <li><span class="rn">III</span><div><h3>Ví dụ minh hoạ<span class="phtag">Evaluation</span></h3><p>Cả 7 mô hình thi trên 6 tháng chưa thấy, rồi đối chiếu với kế hoạch của cửa hàng.</p></div><span class="pg">22–27</span></li>
-    <li><span class="rn">IV</span><div><h3>Ưu điểm, hạn chế và cách chọn</h3><p>Mỗi phương pháp dùng khi nào, và chọn theo quy trình nào.</p></div><span class="pg">28–30</span></li>
-    <li><span class="rn">V</span><div><h3>Câu hỏi thảo luận</h3><p>Bốn câu hỏi mở cho cả lớp.</p></div><span class="pg">31</span></li>
+    <li><span class="rn">II</span><div><h3>Khái niệm và phương pháp<span class="phtag">Modeling</span></h3><p class="fam"><span><span class="dot y"></span>Naive, Seasonal Naive</span><span><span class="dot g"></span>SES, Holt-Winters</span><span><span class="dot b"></span>ARIMA, SARIMA</span><span><span class="dot r"></span>XGBoost</span></p></div><span class="pg">14–28</span></li>
+    <li><span class="rn">III</span><div><h3>Ví dụ minh hoạ<span class="phtag">Evaluation</span></h3><p>Cả 7 mô hình thi trên 6 tháng chưa thấy, rồi đối chiếu với kế hoạch của cửa hàng.</p></div><span class="pg">29–34</span></li>
+    <li><span class="rn">IV</span><div><h3>Ưu điểm, hạn chế và cách chọn</h3><p>Mỗi phương pháp dùng khi nào, và chọn theo quy trình nào.</p></div><span class="pg">35–37</span></li>
+    <li><span class="rn">V</span><div><h3>Câu hỏi thảo luận</h3><p>Bốn câu hỏi mở cho cả lớp.</p></div><span class="pg">38</span></li>
   </ol>
   <div class="folio">02</div>
   <aside class="speaker">Bài đi theo năm phần, và phần ví dụ đi theo đúng quy trình CRISP-DM: hiểu bài toán kinh doanh, hiểu dữ liệu, chuẩn bị dữ liệu, mô hình hoá, đánh giá. Góc trên bên phải mỗi slide cho biết đang ở bước nào. Đặt vấn đề bằng một bài toán thật. Giải thích từng phương pháp, mỗi phương pháp có một biểu đồ dự báo tháng 8 để thấy nó hoạt động thế nào. Rồi cho tất cả thi đấu trên 6 tháng. Từ kết quả rút ra ưu điểm, hạn chế và cách chọn. Cuối cùng là câu hỏi thảo luận.</aside>
@@ -565,10 +604,27 @@ table.cols5 td { padding: 22px 24px 22px 0; }
     <div class="r"><span class="n">04</span><h3>Học máy</h3><ul><li>XGBoost</li></ul><p class="q">Biến chuỗi thành bảng hồi quy; dùng được cả biến ngoài như ngày lễ.</p></div>
   </div>
   <div class="folio">14</div>
-  <aside class="speaker">Bốn họ, bốn màu, đi từ đơn giản đến phức tạp. Ba họ đầu là thống kê cổ điển, chỉ nhìn quá khứ của chính chuỗi. Họ thứ tư là học máy, đưa vào để so sánh. Trong mỗi slide phương pháp, biểu đồ là dự báo cho tháng 8/2026: học trên mọi ngày đến 31/07. Câu hỏi cho cả phần này: mô hình phức tạp hơn có luôn dự báo tốt hơn không?</aside>
+  <aside class="speaker">Bốn họ, bốn màu, đi từ đơn giản đến phức tạp. Ba họ đầu là thống kê cổ điển, chỉ nhìn quá khứ của chính chuỗi. Họ thứ tư là học máy, đưa vào để so sánh. Mỗi phương pháp có hai phần: slide công thức giải thích bằng số thật cho một ngày, thứ Bảy 01/08; slide sau là dự báo cả tháng 8/2026, học trên mọi ngày đến 31/07. Câu hỏi cho cả phần này: mô hình phức tạp hơn có luôn dự báo tốt hơn không?</aside>
 </section>
 
-<!-- 15 Naive -->
+<!-- 15 Naive: formula -->
+<section class="slide fx y" aria-label="Naive: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Baseline · 1/6 · Công thức</div>
+  <h2>Naive: ngày mai bằng đúng hôm nay</h2>
+  <p class="lead">Giả định: mọi thông tin hữu ích đã nằm trong ngày cuối cùng. Mọi ngày trước đó bị bỏ qua.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1}</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.Naive|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">y_T</tex><h3>Ngày cuối cùng đã biết</h3><p>Thứ Sáu 31/07. Dự báo xa bao nhiêu ngày (h) cũng vẫn dùng đúng con số này.</p><div class="v num">{{EX:y1|1}}</div><div class="how">không nhân hệ số nào, không có gì phải học</div></div>
+  </div>
+  <div class="barsT"><h3>Dự báo này dựa vào ngày nào, mỗi ngày nặng bao nhiêu (%)?</h3><p>Cột đen: các thứ Bảy trước. T = 31/07.</p></div>
+  {{BARS:naive}}
+  <div class="folio">15</div>
+  <aside class="speaker">Cách đọc chung cho mọi slide công thức: hàng trên là công thức, mỗi ô là một số hạng, số lớn trong ô là giá trị thật khi dự báo thứ Bảy 01/08. Hình dưới cho biết dự báo đó dựa vào ngày nào trong 28 ngày trước, mỗi ngày nặng bao nhiêu phần trăm. Với Naive: ngày mai bằng hôm nay, 100% trọng số dồn vào thứ Sáu 31/07. Để ý vấn đề: ta đang dự báo thứ Bảy, một ngày đông, bằng số của thứ Sáu, một ngày vắng. Slide sau cho thấy hậu quả trên cả tháng.</aside>
+</section>
+
+<!-- 16 Naive -->
 <section class="slide" aria-label="Naive">
   {{CRISP:4}}
   <div class="method">
@@ -592,11 +648,28 @@ table.cols5 td { padding: 22px 24px 22px 0; }
       </div>
     </div>
   </div>
-  <div class="folio">15</div>
+  <div class="folio">16</div>
   <aside class="speaker">Naive là mốc thấp nhất: mọi ngày tương lai bằng quan sát cuối. Với chuỗi kiểu bước ngẫu nhiên như giá cổ phiếu, đây gần như là dự báo tốt nhất. Với doanh số, ngày cuối tháng 7 là một ngày thấp, nên cả tháng 8 bị kéo thấp theo.</aside>
 </section>
 
-<!-- 16 Seasonal Naive -->
+<!-- 17 Seasonal Naive: formula -->
+<section class="slide fx y" aria-label="Seasonal Naive: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Baseline · 2/6 · Công thức</div>
+  <h2>Seasonal Naive: thứ Bảy tới bằng thứ Bảy vừa rồi</h2>
+  <p class="lead">Vẫn là chép lại, nhưng chép đúng thứ. Chỉ thêm một hiểu biết: doanh số lặp theo chu kỳ m = 7 ngày.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1}</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.Seasonal Naive|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">y_{T+1-7}</tex><h3>Cùng thứ, tuần trước</h3><p>Thứ Bảy 25/07. Dự báo xa hơn 7 ngày thì chép lại chính tuần cuối này thêm lần nữa.</p><div class="v num">{{EX:y7|1}}</div><div class="how">vẫn 0 tham số</div></div>
+  </div>
+  <div class="barsT"><h3>Dự báo này dựa vào ngày nào, mỗi ngày nặng bao nhiêu (%)?</h3><p>Cột đen: các thứ Bảy trước. T = 31/07.</p></div>
+  {{BARS:snaive}}
+  <div class="folio">17</div>
+  <aside class="speaker">So với Naive chỉ đổi một chỗ: cột 100% dời từ hôm qua sang thứ Bảy tuần trước. Công thức tổng quát ở slide sau có k và phép lấy phần nguyên, nhưng ý nghĩa chỉ là: chép tuần cuối, hết tuần thì chép lại. Điểm yếu cũng nhìn thấy ngay trên hình: toàn bộ niềm tin đặt vào đúng một ngày. Nếu ngày đó là ngày lễ thì dự báo sai theo. Ta sẽ gặp lại chuyện này ở tháng 5.</aside>
+</section>
+
+<!-- 18 Seasonal Naive -->
 <section class="slide" aria-label="Seasonal Naive">
   {{CRISP:4}}
   <div class="method">
@@ -620,11 +693,51 @@ table.cols5 td { padding: 22px 24px 22px 0; }
       </div>
     </div>
   </div>
-  <div class="folio">16</div>
+  <div class="folio">18</div>
   <aside class="speaker">Seasonal Naive lấy giá trị cùng thứ của tuần trước. Không có tham số nào mà đã bắt được nhịp tuần: MAPE tháng 8 giảm từ hơn 30% xuống khoảng 12%. Nhưng nó tin tuyệt đối vào đúng một tuần; phần ví dụ sẽ cho thấy chuyện gì xảy ra khi tuần đó có ngày lễ.</aside>
 </section>
 
-<!-- 17 Exponential smoothing -->
+<!-- 19 SES: formula -->
+<section class="slide fx g" aria-label="SES: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Làm trơn mũ · 3/6 · Công thức</div>
+  <h2>SES: tin hôm nay một phần, tin quá khứ phần còn lại</h2>
+  <p class="lead">Mỗi ngày, mức nền <tex size="24" inline>\ell</tex> được chỉnh lại: lấy một phần từ số mới, giữ một phần từ mức cũ. <tex size="24" inline>\alpha</tex> quyết định tỉ lệ đó.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1} = \ell_T</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.SES|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">\alpha \cdot y_T</tex><h3>Phần mới</h3><p>Số vừa quan sát. α lớn thì phản ứng nhanh, α nhỏ thì đường mượt.</p><div class="v num">{{EX:ses.new_part|1}}</div><div class="how">{{EX:ses.alpha|2}} × {{EX:y1|1}}</div></div>
+    <div class="op">+</div>
+    <div class=""><tex size="32">(1-\alpha) \cdot \ell_{T-1}</tex><h3>Phần cũ</h3><p>Mức nền hôm qua, vốn đã gói mọi ngày trước đó.</p><div class="v num">{{EX:ses.old_part|1}}</div><div class="how">{{EX:ses.one_minus|2}} × {{EX:ses.prev|1}}</div></div>
+  </div>
+  <div class="barsT"><h3>Dự báo này dựa vào ngày nào, mỗi ngày nặng bao nhiêu (%)?</h3><p>Mỗi ngày lùi về trước, trọng số nhân với 1 − α = {{EX:ses.one_minus|2}}.</p></div>
+  {{BARS:ses}}
+  <div class="folio">19</div>
+  <aside class="speaker">Đây là ý quan trọng nhất của họ làm trơn mũ. Mức nền hôm nay bằng alpha lần số mới cộng một trừ alpha lần mức cũ. Mức cũ lại được tính y như vậy từ hôm trước nữa, nên nếu khai triển ra thì mọi ngày trong quá khứ đều có mặt, và trọng số giảm dần theo cấp số nhân. Đó là lý do gọi là làm trơn mũ. Máy ước lượng alpha khoảng 0,14: ngày gần nhất nặng 14%, ngày trước đó 12%, rồi 10%. Nhưng nhìn các cột đen: thứ Bảy không được ưu tiên gì so với ngày khác. SES không biết thứ trong tuần.</aside>
+</section>
+
+<!-- 20 Holt-Winters: formula -->
+<section class="slide fx g" aria-label="Holt-Winters: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Làm trơn mũ · 3/6 · Công thức</div>
+  <h2>Holt-Winters: mức nền + xu hướng + mùa vụ</h2>
+  <p class="lead">Chia doanh số thành ba phần, mỗi phần tự làm trơn theo đúng kiểu SES, rồi cộng lại.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1}</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.Holt-Winters|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">\ell_T</tex><h3>Mức nền</h3><p>Một ngày trung bình hiện giờ bán bao nhiêu.</p><div class="v num">{{EX:hw.level|1}}</div><div class="how">α = {{EX:hw.alpha|2}}: cập nhật vừa phải</div></div>
+    <div class="op">+</div>
+    <div class=""><tex size="32">\phi\, b_T</tex><h3>Xu hướng, tắt dần</h3><p>Mỗi ngày tăng thêm bao nhiêu; φ &lt; 1 hãm dần.</p><div class="v num">{{EX:hw.trend|1}}</div><div class="how">β = {{EX:hw.beta|2}}: không đáng kể</div></div>
+    <div class="op">+</div>
+    <div class=""><tex size="32">s_{T+1-7}</tex><h3>Mùa vụ</h3><p>Thứ Bảy thường cao hơn mức nền bao nhiêu.</p><div class="v num">{{EX:+hw.season|1}}</div><div class="how">γ = {{EX:hw.gamma|2}}: nhịp tuần đổi rất chậm</div></div>
+  </div>
+  <div class="barsT"><h3>Dự báo này dựa vào ngày nào, mỗi ngày nặng bao nhiêu (%)?</h3><p>Cột đen nhô lên: mô hình đã biết hôm cần dự báo là thứ Bảy.</p></div>
+  {{BARS:hw}}
+  <div class="folio">20</div>
+  <aside class="speaker">Đừng đọc bốn phương trình ở slide sau như bốn thứ khác nhau. Cả ba phương trình cập nhật đều cùng một khuôn SES: mới bằng hệ số nhân cái vừa thấy, cộng một trừ hệ số nhân cái cũ. Alpha cho mức nền, beta cho xu hướng, gamma cho mùa vụ. Đọc bằng số: ngày trung bình hiện khoảng 97, xu hướng bằng 0, thứ Bảy thường cao hơn mức nền 25, cộng lại gần 122. Hệ số ước lượng cũng kể chuyện: beta bằng 0 nghĩa là dữ liệu không ủng hộ xu hướng thay đổi theo ngày; gamma nhỏ nghĩa là nhịp tuần ổn định. Hình dưới là SES cộng thêm các cột đen: thứ Bảy trước được cộng thêm trọng số. Vài cột âm nhỏ là do trừ mức nền ra khỏi mùa vụ. Số trong ô đã làm tròn nên cộng tay có thể lệch 0,1.</aside>
+</section>
+
+<!-- 21 Exponential smoothing -->
 <section class="slide" aria-label="Làm trơn mũ">
   {{CRISP:4}}
   <div class="method">
@@ -633,11 +746,11 @@ table.cols5 td { padding: 22px 24px 22px 0; }
       <h2>SES và Holt-Winters</h2>
       <p class="idea s">Quá khứ gần nặng ký hơn quá khứ xa. Holt-Winters thêm xu hướng và mùa vụ.</p>
       <div class="formula sm">
-        <tex size="21">\ell_t = \alpha\,(y_t - s_{t-m}) + (1-\alpha)(\ell_{t-1} + b_{t-1})</tex>
-        <tex size="21">b_t = \beta\,(\ell_t - \ell_{t-1}) + (1-\beta)\,b_{t-1}</tex>
-        <tex size="21">s_t = \gamma\,(y_t - \ell_{t-1} - b_{t-1}) + (1-\gamma)\,s_{t-m}</tex>
-        <tex size="21">\hat{y}_{T+h|T} = \ell_T + h\,b_T + s_{T+h-m(k+1)}</tex>
-        <div class="k">SES chỉ có ℓ (mức). Holt thêm b (xu hướng), Winters thêm s (mùa vụ).</div>
+        <tex size="21">\ell_t = \alpha\,(y_t - s_{t-m}) + (1-\alpha)(\ell_{t-1} + \phi\, b_{t-1})</tex>
+        <tex size="21">b_t = \beta\,(\ell_t - \ell_{t-1}) + (1-\beta)\,\phi\, b_{t-1}</tex>
+        <tex size="21">s_t = \gamma\,(y_t - \ell_{t-1} - \phi\, b_{t-1}) + (1-\gamma)\,s_{t-m}</tex>
+        <tex size="21">\hat{y}_{T+h|T} = \ell_T + (\phi + \cdots + \phi^h)\,b_T + s_{T+h-m(k+1)}</tex>
+        <div class="k">SES chỉ có ℓ (mức). Holt thêm b (xu hướng), Winters thêm s (mùa vụ). φ: xu hướng tắt dần.</div>
       </div>
       <pre class="code">ses = SimpleExpSmoothing(train).fit()
 hw = ExponentialSmoothing(
@@ -656,11 +769,32 @@ fc = hw.forecast(h)</pre>
       </div>
     </div>
   </div>
-  <div class="folio">17</div>
+  <div class="folio">21</div>
   <aside class="speaker">SES là trung bình có trọng số giảm theo cấp số nhân, alpha lớn thì phản ứng nhanh. SES không có mùa vụ nên ra đường ngang, giống Naive. Holt-Winters thêm phương trình xu hướng (b) và mùa vụ (s), mỗi thành phần một hệ số làm trơn; ở đây dùng mùa vụ cộng tính, m = 7, xu hướng tắt dần.</aside>
 </section>
 
-<!-- 18 ARIMA -->
+<!-- 22 ARIMA: formula -->
+<section class="slide fx b" aria-label="ARIMA: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Họ ARIMA · 4/6 · Công thức</div>
+  <h2>ARIMA: hôm nay, cộng đà, cộng sửa sai</h2>
+  <p class="lead">Dự báo mức thay đổi so với hôm nay, từ thay đổi gần nhất và sai số gần nhất.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1}</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.ARIMA(1,1,1)|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">y_T</tex><h3>I · Điểm xuất phát</h3><p>d = 1: dự báo phần thay đổi, rồi cộng vào hôm nay.</p><div class="v num">{{EX:y1|1}}</div><div class="how">thứ Sáu 31/07</div></div>
+    <div class="op">+</div>
+    <div class=""><tex size="32">\phi_1 (y_T - y_{T-1})</tex><h3>AR · Nhớ thay đổi cũ</h3><p>Hôm nay vừa tăng thì ngày mai còn đà bao nhiêu?</p><div class="v num">{{EX:+arima.ar_part|1}}</div><div class="how">{{EX:arima.phi|2}} × {{EX:arima.diff|1}}: đà rất yếu</div></div>
+    <div class="op">+</div>
+    <div class=""><tex size="32">\theta_1\, \varepsilon_T</tex><h3>MA · Nhớ sai số cũ</h3><p>Lần trước đoán lệch bao nhiêu thì lần này sửa lại.</p><div class="v num">{{EX:+arima.ma_part|1}}</div><div class="how">{{EX:arima.theta|2}} × ({{EX:arima.eps|1}})</div></div>
+  </div>
+  <div class="barsT"><h3>Dự báo này dựa vào ngày nào, mỗi ngày nặng bao nhiêu (%)?</h3><p>Ngoài ngày cuối, trọng số gần như chia đều, không phân biệt thứ.</p></div>
+  {{BARS:arima}}
+  <div class="folio">22</div>
+  <aside class="speaker">Ba chữ cái là ba ô. I: lấy sai phân, tức là dự báo phần thay đổi, nên điểm xuất phát là hôm nay, 77. AR: nhớ thay đổi cũ. Phi chỉ 0,08, tức là hôm nay tăng gần như không nói gì về ngày mai. MA: nhớ sai số cũ. Epsilon là phần thực tế trừ dự báo của hôm nay: thứ Sáu thấp hơn mô hình đoán khoảng 30 điểm. Theta gần âm 1 nghĩa là mô hình coi cú lệch đó là nhiễu, và kéo dự báo trở lại gần như toàn bộ. Kết quả là dự báo gần bằng một mức trung bình dài hạn. Hình dưới xác nhận: trừ ngày cuối, các ngày được chia gần đều, thứ Bảy không có gì đặc biệt. Vì vậy ARIMA sẽ ra đường phẳng ở slide sau. Đừng so các mô hình bằng riêng ngày 01/08; một ngày không nói lên gì, phần đánh giá sẽ so trên 6 tháng.</aside>
+</section>
+
+<!-- 23 ARIMA -->
 <section class="slide" aria-label="ARIMA">
   {{CRISP:4}}
   <div class="method">
@@ -670,7 +804,7 @@ fc = hw.forecast(h)</pre>
       <p class="idea s">AR (tự hồi quy) + I (sai phân để chuỗi dừng) + MA (trung bình trượt).</p>
       <div class="formula sm">
         <tex size="30">y'_t = y_t - y_{t-1} \quad (d = 1)</tex>
-        <tex size="30">y'_t = c + \sum_{i=1}^{p} \phi_i\, y'_{t-i} + \varepsilon_t + \sum_{j=1}^{q} \theta_j\, \varepsilon_{t-j}</tex>
+        <tex size="30">y'_t = \sum_{i=1}^{p} \phi_i\, y'_{t-i} + \varepsilon_t + \sum_{j=1}^{q} \theta_j\, \varepsilon_{t-j}</tex>
         <div class="k">p: bậc AR, chọn bằng PACF · d: số lần sai phân · q: bậc MA, chọn bằng ACF. Ở đây (1, 1, 1).</div>
       </div>
       <pre class="code">model = SARIMAX(train, order=(1, 1, 1))
@@ -686,11 +820,11 @@ fc = model.fit().forecast(h)</pre>
       </div>
     </div>
   </div>
-  <div class="folio">18</div>
+  <div class="folio">23</div>
   <aside class="speaker">ARIMA gồm ba khối: AR phụ thuộc giá trị quá khứ, I là sai phân để chuỗi dừng, MA phụ thuộc cú sốc quá khứ. Quy trình Box-Jenkins: nhận dạng bằng ACF/PACF, ước lượng, kiểm tra phần dư. ARIMA(1,1,1) chỉ nhìn một hai ngày trước, không thấy chu kỳ 7 ngày, nên dự báo nhanh chóng phẳng lại. Bằng chứng ở hình phải: ACF của phần dư vẫn có gai lớn ở độ trễ 7, 14, 21, tức là mùa vụ tuần còn nằm nguyên trong phần dư.</aside>
 </section>
 
-<!-- 19 Modeling: reading ACF/PACF -->
+<!-- 24 Modeling: reading ACF/PACF -->
 <section class="slide" aria-label="Chọn tham số từ ACF và PACF">
   {{CRISP:4}}
   <div class="kicker"><span class="sec">II</span>Họ ARIMA · Đọc ACF/PACF</div>
@@ -703,11 +837,32 @@ fc = model.fit().forecast(h)</pre>
     <div><div class="v"><tex size="34">p = 1</tex></div><p>PACF có gai ở 1 ({{EDA:pacf_diff7.1|2}}) rồi cắt; ACF tắt dần.</p></div>
   </div>
   <p class="aic">q chưa rõ, nên so AIC: (1,0,0) {{EDA:sarima_aic.(1, 0, 0)|0}} · (1,0,1) {{EDA:sarima_aic.(1, 0, 1)|0}} · (2,0,1) {{EDA:sarima_aic.(2, 0, 1)|0}}, gần như ngang nhau. Chọn <b><tex size="24" inline>\mathrm{SARIMA}(1,0,1)(0,1,1)_7</tex></b>.</p>
-  <div class="folio">19</div>
+  <div class="folio">24</div>
   <aside class="speaker">ARIMA cần chọn bậc p, d, q và P, D, Q. Dùng chuỗi đã sai phân mùa ở bước chuẩn bị dữ liệu: sau khi lấy hôm nay trừ cùng ngày tuần trước, các đỉnh ở 7, 14, 21, 28 biến mất, chuỗi đã dừng nên không cần sai phân thường nữa: d = 0. Giờ đọc theo quy tắc Box–Jenkins. Thứ nhất, ACF có một gai âm ở 7 rồi hết, còn PACF ở 7, 14, 21 giảm dần: đó là dấu hiệu MA mùa bậc 1, Q = 1. Thứ hai, PACF có gai ở 1 rồi cắt hẳn, ACF ở 1, 2, 3 tắt dần: dấu hiệu AR bậc 1, p = 1. Bậc q đọc không rõ, nên thử vài ứng viên và so AIC: chênh nhau dưới 3 điểm, tức là tương đương. Bài dùng SARIMA(1,0,1)(0,1,1) chu kỳ 7; ở slide SARIMA sẽ kiểm tra lại bằng ACF phần dư. Cùng chu kỳ m = 7 này cũng là lý do Seasonal Naive chép tuần trước, Holt-Winters dùng mùa vụ 7.</aside>
 </section>
 
-<!-- 20 SARIMA -->
+<!-- 25 SARIMA: formula -->
+<section class="slide fx b" aria-label="SARIMA: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Họ ARIMA · 5/6 · Công thức</div>
+  <h2>SARIMA: xuất phát từ tuần trước, rồi sửa hai lần</h2>
+  <p class="lead">Seasonal Naive cộng phần sửa sai của ARIMA: một lần theo ngày, một lần theo tuần.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1}</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.SARIMA|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">y_{T+1-7}</tex><h3>D = 1 · Tuần trước</h3><p>Đúng bằng dự báo của Seasonal Naive.</p><div class="v num">{{EX:y7|1}}</div><div class="how">thứ Bảy 25/07</div></div>
+    <div class="op">+</div>
+    <div class=""><tex size="32">\phi_1 w_T + \theta_1 \varepsilon_T</tex><h3>(1,0,1) · Theo ngày</h3><p>Hôm nay lệch tuần trước? <tex size="19" inline>w_T = y_T - y_{T-7}</tex></p><div class="v num">{{EX:+sarima.short_part|1}}</div><div class="how">φ₁ = {{EX:sarima.phi|2}} · θ₁ = {{EX:sarima.theta|2}}</div></div>
+    <div class="op">+</div>
+    <div class="big"><tex size="27">\Theta_1 (\varepsilon_{T-6} + \theta_1 \varepsilon_{T-7})</tex><h3>(0,1,1)₇ · Theo tuần</h3><p>Thứ Bảy trước có bất thường không? Nếu có thì đừng chép nguyên.</p><div class="v num">{{EX:+sarima.sma_part|1}}</div><div class="how">Θ₁ = {{EX:sarima.Theta|2}}</div></div>
+  </div>
+  <div class="barsT"><h3>Dự báo này dựa vào ngày nào, mỗi ngày nặng bao nhiêu (%)?</h3><p>Niềm tin chia cho nhiều thứ Bảy, tuần gần nặng hơn tuần xa.</p></div>
+  {{BARS:sarima}}
+  <div class="folio">25</div>
+  <aside class="speaker">Đọc SARIMA như Seasonal Naive có sửa sai. Ô đầu là thứ Bảy tuần trước, 122,8. Ô hai: w là chênh lệch so với cùng ngày tuần trước; thứ Sáu này thấp hơn thứ Sáu trước 4 điểm nên hạ dự báo một chút. Ô ba là phần hay nhất: thứ Bảy 25/07 thấp hơn mô hình kỳ vọng khoảng 8,5 điểm; Theta gần âm 0,9 nên mô hình coi phần lớn cú lệch đó là bất thường và cộng trả lại 8,3 điểm. Tác dụng nhìn thấy ở hình dưới: thay vì dồn 100% vào một thứ Bảy như Seasonal Naive, SARIMA chia ra nhiều thứ Bảy, mỗi tuần lùi lại nhân với 0,91. Cột cao nhất ở ngày cuối là phần sửa theo ngày: nó được so với chính các thứ Sáu trước, là các cột âm. Nhờ chia đều niềm tin, một tuần có lễ không kéo lệch được cả tháng.</aside>
+</section>
+
+<!-- 26 SARIMA -->
 <section class="slide" aria-label="SARIMA">
   {{CRISP:4}}
   <div class="method">
@@ -718,9 +873,9 @@ fc = model.fit().forecast(h)</pre>
       <div class="formula sm">
         <tex size="30">\mathrm{SARIMA}(p,d,q)(P,D,Q)_s</tex>
         <tex size="30">w_t = y_t - y_{t-7} \quad (D = 1,\ s = 7)</tex>
-        <tex size="30">w_t = c + \phi_1 w_{t-1} + \varepsilon_t + \theta_1 \varepsilon_{t-1}</tex>
+        <tex size="30">w_t = \phi_1 w_{t-1} + \varepsilon_t + \theta_1 \varepsilon_{t-1}</tex>
         <tex size="30">\qquad +\ \Theta_1 \varepsilon_{t-7} + \theta_1 \Theta_1 \varepsilon_{t-8}</tex>
-        <div class="k">Ở đây <tex size="23" inline>(p,d,q)(P,D,Q)_s = (1,0,1)(0,1,1)_7</tex>; tham số chọn ở slide 19.</div>
+        <div class="k">Ở đây <tex size="23" inline>(p,d,q)(P,D,Q)_s = (1,0,1)(0,1,1)_7</tex>; tham số chọn ở slide 24.</div>
       </div>
       <pre class="code">model = SARIMAX(train, order=(1, 0, 1),
                 seasonal_order=(0, 1, 1, 7))
@@ -736,11 +891,32 @@ fc = model.fit().forecast(h)</pre>
       </div>
     </div>
   </div>
-  <div class="folio">20</div>
+  <div class="folio">26</div>
   <aside class="speaker">SARIMA nhân thêm một tầng ARIMA ở độ trễ mùa m = 7. Sai phân mùa một lần (D = 1) để bỏ nhịp tuần, thêm một hệ số MA mùa. Khác Seasonal Naive ở chỗ mùa vụ được ước lượng từ nhiều tuần. Kiểm tra phần dư: ACF nằm gọn trong khoảng tin cậy, không còn gai ở 7, 14, 21, nghĩa là mô hình đã hấp thụ mùa vụ tuần.</aside>
 </section>
 
-<!-- 21 XGBoost -->
+<!-- 27 XGBoost: formula -->
+<section class="slide fx r" aria-label="XGBoost: công thức">
+  {{CRISP:4}}
+  <div class="kicker"><span class="sec">II</span>Học máy · 6/6 · Công thức</div>
+  <h2>XGBoost: đoán một mức chung, rồi 400 lần chỉnh nhỏ</h2>
+  <p class="lead">Mỗi cây hỏi vài câu có/không về ngày cần dự báo, rồi chỉnh dự báo lên hoặc xuống.</p>
+  <div class="eqn">
+    <div class="res"><tex size="32">\hat{y}_{T+1}</tex><h3>Dự báo</h3><p>Thứ Bảy 01/08, đứng ở tối 31/07.</p><div class="v num">{{EX:forecast.XGBoost|1}}</div><div class="how">chỉ số, TB 2025 = 100</div></div>
+    <div class="op">=</div>
+    <div class=""><tex size="32">e^{F_0}</tex><h3>Mức khởi đầu</h3><p>Mức chung của dữ liệu học, giống nhau cho mọi ngày.</p><div class="v num">{{EX:xgb.start|1}}</div><div class="how">chưa biết gì về thứ Bảy</div></div>
+    <div class="op">×</div>
+    <div class=""><tex size="32">e^{f_1(\mathbf{x})}</tex><h3>Cây thứ 1</h3><p>Chỉnh một chút theo câu trả lời ở hình dưới.</p><div class="v num">{{EX:xgb.tree1|4}}</div><div class="how">tức {{EX:+xgb.tree1_pct|2}}%</div></div>
+    <div class="op">×</div>
+    <div class="big"><tex size="28">e^{f_2(\mathbf{x}) + \cdots + f_{400}(\mathbf{x})}</tex><h3>399 cây còn lại</h3><p>Mỗi cây học phần mà các cây trước còn đoán sai.</p><div class="v num">{{EX:xgb.rest|3}}</div><div class="how">cộng dồn nhiều bước nhỏ</div></div>
+  </div>
+  <div class="barsT"><h3>Thứ Bảy 01/08 đi qua cây thứ 1 như thế nào?</h3><p>Mô hình học trên log doanh số, nên cộng các cây thành phép nhân.</p></div>
+  {{TREEPATH}}
+  <div class="folio">27</div>
+  <aside class="speaker">XGBoost khác hẳn các mô hình trước: không có phương trình viết sẵn cho mức nền hay mùa vụ. Nó bắt đầu từ một mức chung, khoảng 96. Rồi cây thứ nhất hỏi vài câu: cùng thứ tuần trước có cao không, hai tuần trước có cao không. Trả lời xong thì rơi vào một lá, và lá đó nói tăng 0,85%. Mỗi cây chỉ chỉnh một chút vì learning rate là 0,03. Cây sau học phần mà các cây trước còn sai. Sau 400 cây, dự báo đi từ 96 lên khoảng 123. Vì học trên log nên cộng các cây chính là nhân các hệ số. Chú ý: câu hỏi đầu tiên cây tự chọn là doanh số 7 ngày trước, tức là nó tự tìm ra nhịp tuần từ dữ liệu. Không vẽ được hình trọng số như các slide trước vì mô hình này không tuyến tính.</aside>
+</section>
+
+<!-- 28 XGBoost -->
 <section class="slide" aria-label="XGBoost">
   {{CRISP:4}}
   <div class="method">
@@ -749,7 +925,7 @@ fc = model.fit().forecast(h)</pre>
       <h2>XGBoost</h2>
       <p class="idea s">Chuỗi thành bảng (slide 12), rồi cộng dồn nhiều cây quyết định nhỏ.</p>
       <div class="formula sm">
-        <tex size="30">\hat{y}_t = \sum_{k=1}^{400} f_k(\mathbf{x}_t)</tex>
+        <tex size="30">\log \hat{y}_t = F_0 + \sum_{k=1}^{400} f_k(\mathbf{x}_t)</tex>
         <tex size="26">\mathbf{x}_t = (y_{t-1},\ldots,y_{t-7},\ y_{t-14},\ y_{t-28},\ \mathrm{dow}_t,\ \mathrm{holiday}_t,\ldots)</tex>
         <div class="k">Dự báo đệ quy: ngày vừa dự báo thành <tex size="23" inline>y_{t-1}</tex> của ngày sau.</div>
       </div>
@@ -766,11 +942,11 @@ model.fit(X.drop(columns="y"), X["y"])
       <img class="fig" src="{{FIG:xgb_importance}}" alt="Đặc trưng quan trọng nhất: trễ 7 ngày 34%, ngày lễ 14%, thứ trong tuần 10%." style="width:auto;max-height:380px;margin-top:20px;align-self:flex-start">
     </div>
   </div>
-  <div class="folio">21</div>
+  <div class="folio">28</div>
   <aside class="speaker">XGBoost không phải mô hình chuỗi thời gian. Ta biến chuỗi thành bảng hồi quy: mỗi ngày một dòng, cột mục tiêu là doanh số, các cột đặc trưng là doanh số 1 đến 7, 14, 21, 28 ngày trước, thứ, ngày, tháng và cờ ngày lễ. Mô hình là tổng của 400 cây quyết định nhỏ, mỗi cây sửa sai số của các cây trước (gradient boosting). Học trên log doanh số. Muốn dự báo cả tháng thì làm đệ quy: dự báo một ngày, đưa kết quả vào làm độ trễ cho ngày sau. Hình phải: đặc trưng quan trọng nhất là trễ 7 ngày, tức là nó tự học lại mùa vụ tuần; đứng thứ hai là ngày lễ, thứ mà các phương pháp thống kê ở đây không có.</aside>
 </section>
 
-<!-- 22 Evaluation: criteria -->
+<!-- 29 Evaluation: criteria -->
 <section class="slide ev" aria-label="Cách đánh giá">
   {{CRISP:5}}
   <div class="kicker"><span class="sec">III</span>Ví dụ minh hoạ · Evaluation</div>
@@ -784,11 +960,11 @@ model.fit(X.drop(columns="y"), X["y"])
     <div><span class="n">TIÊU CHÍ 2</span><p>Ổn định qua cả 6 tháng, không chỉ một tháng may.</p></div>
     <div><span class="n">TIÊU CHÍ 3</span><p>Đối chiếu với Forecast Sales hiện tại của cửa hàng.</p></div>
   </div>
-  <div class="folio">22</div>
+  <div class="folio">29</div>
   <aside class="speaker">Bước năm: đánh giá. Cả 7 mô hình dùng chung 6 lần chia đã chuẩn bị, siêu tham số của XGBoost cố định, không chỉnh theo tháng kiểm tra. Hai thước đo: MAPE là sai số phần trăm trung bình, dễ đọc nhưng phạt nặng ngày doanh số thấp; MASE chia sai số cho sai số của Seasonal Naive, nhỏ hơn 1 là thắng baseline. Ba tiêu chí lấy từ phần hiểu bài toán kinh doanh: thắng baseline, ổn định qua cả 6 tháng, và đối chiếu với kế hoạch hiện tại của cửa hàng.</aside>
 </section>
 
-<!-- 23 Heatmap -->
+<!-- 30 Heatmap -->
 <section class="slide" aria-label="Kết quả backtest">
   {{CRISP:5}}
   <div class="head">
@@ -800,11 +976,11 @@ model.fit(X.drop(columns="y"), X["y"])
   </div>
   <img class="fig" src="{{FIG:heatmap}}" alt="Bảng nhiệt MAPE theo tháng và 7 mô hình. Khung đen là mô hình tốt nhất mỗi tháng: SARIMA tháng 3 và 5, XGBoost tháng 4, 6, 7, 8." style="width:1440px;margin:0 auto">
   <p class="footnote">MAPE (%), màu càng đậm sai số càng lớn. Khung đen: tốt nhất trong tháng.</p>
-  <div class="folio">23</div>
+  <div class="folio">30</div>
   <aside class="speaker">Đọc theo hàng. Ba hàng không có mùa vụ (Naive, SES, ARIMA) đều trên 40% trung bình. Seasonal Naive không tham số mà tốt hơn hẳn cả ba. Hai hàng dưới cùng dẫn đầu: XGBoost trung bình 18,0%, SARIMA 19,1%, chỉ cách nhau khoảng 1 điểm. Đọc theo cột: tháng 3 khó với mọi mô hình vì có đỉnh 8/3; tháng 5 Seasonal Naive tệ bất thường.</aside>
 </section>
 
-<!-- 24 May vs August -->
+<!-- 31 May vs August -->
 <section class="slide" aria-label="Tháng 5 và tháng 8">
   {{CRISP:5}}
   <div class="head">
@@ -815,11 +991,11 @@ model.fit(X.drop(columns="y"), X["y"])
     </div>
   </div>
   <img class="fig" src="{{FIG:may_aug}}" alt="Tháng 5: Seasonal Naive chép tuần có lễ 30/4 nên dự báo quá cao; tháng 8: tuần được chép bình thường, Seasonal Naive gần SARIMA.">
-  <div class="folio">24</div>
+  <div class="folio">31</div>
   <aside class="speaker">Vì sao Seasonal Naive thất thường? Nó chép đúng một tuần cuối. Tháng 5: tuần cuối tháng 4 có lễ 30/4, doanh số cao bất thường, nên cả tháng 5 bị dự báo quá cao. Tháng 8: tuần cuối bình thường, Seasonal Naive ngang SARIMA. SARIMA ước lượng mùa vụ từ nhiều tuần nên không bị một tuần bất thường kéo lệch.</aside>
 </section>
 
-<!-- 25 XGBoost ablation -->
+<!-- 32 XGBoost ablation -->
 <section class="slide" aria-label="XGBoost có và không có biến ngày lễ">
   {{CRISP:5}}
   <div class="head">
@@ -831,11 +1007,11 @@ model.fit(X.drop(columns="y"), X["y"])
   </div>
   <img class="fig" src="{{FIG:xgb_ablation}}" style="width:1500px;margin:0 auto" alt="MAPE theo tháng của SARIMA, XGBoost không có biến lễ và XGBoost có biến lễ. Tháng 3 XGBoost không biến lễ sai 72,7%. Trung bình: SARIMA 19,1, không biến lễ 25,5, có biến lễ 18,0.">
   <p class="footnote">So sánh chưa công bằng: chỉ XGBoost được biết lịch lễ. Cho SARIMA cùng thông tin (SARIMAX với biến lễ) là bước kiểm tra tiếp theo.</p>
-  <div class="folio">25</div>
+  <div class="folio">32</div>
   <aside class="speaker">Thí nghiệm quan trọng nhất của phần học máy. Cùng thuật toán, cùng siêu tham số, chỉ bỏ đi một cột: cờ ngày lễ. MAPE trung bình tăng từ 18 lên 25,5%, tức là kém SARIMA và chỉ ngang Holt-Winters. Tháng 3 có 8/3: không biết đó là ngày lễ, XGBoost sai 73%, gấp đôi. Kết luận: lợi thế đến từ thông tin thêm, không phải vì học máy tự nó giỏi hơn. Một SARIMA ba tham số mùa đã gần bằng mô hình 400 cây.</aside>
 </section>
 
-<!-- 26 Versus the store plan -->
+<!-- 33 Versus the store plan -->
 <section class="slide" aria-label="So với kế hoạch của cửa hàng">
   {{CRISP:5}}
   <div class="head">
@@ -848,11 +1024,11 @@ model.fit(X.drop(columns="y"), X["y"])
   </div>
   <img class="fig" style="max-height:620px" src="{{FIG:vs_store}}" alt="MAPE theo tháng: Forecast Sales của cửa hàng thấp hơn SARIMA và XGBoost ở phần lớn các tháng.">
   <p class="footnote">Kế hoạch do người biết trước khuyến mãi, sự kiện làm ra; từ 06/2026 tổng tháng của nó khớp thực tế gần như tuyệt đối. So sánh này nghiêng về phía kế hoạch.</p>
-  <div class="folio">26</div>
+  <div class="folio">33</div>
   <aside class="speaker">Tiêu chí thứ ba: đối chiếu với kế hoạch hiện tại. Phải nói thẳng: tính theo sai số ngày, Forecast Sales của cửa hàng đang tốt hơn cả hai mô hình, MAPE {{AVG:Store forecast}}% so với {{AVG:XGBoost}}% và {{AVG:SARIMA}}%. Có hai lý do. Kế hoạch do người biết trước lịch khuyến mãi, sự kiện làm ra, những thông tin mô hình chỉ nhìn quá khứ không có. Và từ tháng 6, tổng tháng của kế hoạch khớp thực tế gần như tuyệt đối, nghĩa là con số có thể đã được chỉnh lại sau, nên so sánh này nghiêng về phía kế hoạch. Vậy giá trị của mô hình không phải là thay kế hoạch ngay. Nó cho một dự báo khách quan, chạy tự động mỗi tháng, đo được sai số, và là mốc để phát hiện ngày kế hoạch lệch xa dữ liệu, ví dụ tháng 3 kế hoạch lệch 21%. Bước tiếp theo: đưa thông tin biết trước như khuyến mãi và lễ vào mô hình; XGBoost với cờ ngày lễ đã cho thấy thông tin thêm giúp rõ rệt.</aside>
 </section>
 
-<!-- 27 Why baselines -->
+<!-- 34 Why baselines -->
 <section class="slide" aria-label="Vì sao baseline vẫn hữu ích">
   {{CRISP:5}}
   <div class="kicker"><span class="sec">III</span>Ví dụ minh hoạ</div>
@@ -865,11 +1041,11 @@ model.fit(X.drop(columns="y"), X["y"])
       <div class="r"><span class="i">3</span><div><h3>Rẻ và khó hỏng</h3><p>Không cần ước lượng, chạy tức thì, phát hiện lỗi dữ liệu nhanh.</p></div></div>
     </div>
   </div>
-  <div class="folio">27</div>
+  <div class="folio">34</div>
   <aside class="speaker">Thông điệp chính. Baseline không phải để thắng, mà để mọi mô hình khác phải chứng minh giá trị so với nó. Trên dữ liệu này chỉ XGBoost, SARIMA và Holt-Winters vượt qua Seasonal Naive. ARIMA ba tham số còn thua phương pháp không tham số nào. Các cuộc thi dự báo M của Makridakis cũng nhiều lần cho thấy phương pháp đơn giản thường ngang ngửa mô hình phức tạp.</aside>
 </section>
 
-<!-- 28 Pros and cons -->
+<!-- 35 Pros and cons -->
 <section class="slide" aria-label="Ưu điểm và hạn chế">
   <div class="kicker"><span class="sec">IV</span>Ưu điểm và hạn chế</div>
   <h2>Không có phương pháp tốt nhất cho mọi chuỗi</h2>
@@ -884,11 +1060,11 @@ model.fit(X.drop(columns="y"), X["y"])
       <tr><td><span class="dot r"></span>XGBoost</td><td>Có biến ngoài, nhiều dữ liệu</td><td>Dùng được lễ, khuyến mãi; phi tuyến</td><td>Tự thiết kế đặc trưng; không ngoại suy xu hướng; không có sẵn khoảng dự báo</td></tr>
     </tbody>
   </table>
-  <div class="folio">28</div>
+  <div class="folio">35</div>
   <aside class="speaker">Phương pháp thống kê cổ điển mạnh vì ít dữ liệu vẫn chạy, giải thích được, có khoảng dự báo. Hạn chế chung: tuyến tính, đơn biến, một chu kỳ mùa; ngày lễ cần thêm biến giả (SARIMAX). XGBoost dùng được biến ngoài và quan hệ phi tuyến, nhưng phải tự dựng đặc trưng, dự báo đệ quy nên sai số tích luỹ, mô hình cây không ngoại suy được xu hướng ra ngoài vùng đã thấy, và khó giải thích hơn.</aside>
 </section>
 
-<!-- 29 Choosing -->
+<!-- 36 Choosing -->
 <section class="slide" aria-label="Cách lựa chọn phương pháp">
   <div class="kicker"><span class="sec">IV</span>Cách lựa chọn</div>
   <h2>Bắt đầu từ dữ liệu, kết thúc bằng backtest</h2>
@@ -898,11 +1074,11 @@ model.fit(X.drop(columns="y"), X["y"])
     <div><span class="bar" style="background:linear-gradient(90deg,var(--green) 33%,var(--blue) 33% 66%,var(--red) 66%)"></span><span class="n">3</span><h3>Chọn ứng viên</h3><p>Holt-Winters hoặc SARIMA khi có mùa vụ. Học máy khi có biến ngoài và đủ dữ liệu.</p><p class="ans">Holt-Winters, SARIMA, XGBoost.</p></div>
     <div><span class="bar" style="background:var(--ink)"></span><span class="n">4</span><h3>So bằng backtest</h3><p>Nhiều lần chia, cùng thước đo. Hơn ít mà phức tạp hơn nhiều thì chọn mô hình đơn giản.</p><p class="ans">XGBoost {{MASE:XGBoost}}, SARIMA {{MASE:SARIMA}}: gần ngang.</p></div>
   </div>
-  <div class="folio">29</div>
+  <div class="folio">36</div>
   <aside class="speaker">Bốn bước. Một: nhìn dữ liệu trước khi chọn mô hình, kể cả những gì biết trước như lịch lễ. Hai: luôn dựng baseline. Ba: chọn ứng viên theo đặc điểm dữ liệu; AIC chỉ so được trong cùng họ mô hình. Bốn: giữa các họ, so bằng sai số trên dữ liệu kiểm tra, nhiều lần chia. Ở đây XGBoost và SARIMA gần ngang; nếu cần giải thích và khoảng dự báo, SARIMA là lựa chọn hợp lý hơn.</aside>
 </section>
 
-<!-- 30 Close -->
+<!-- 37 Close -->
 <section class="slide" aria-label="Kết luận">
   <div class="kicker"><span class="sec">IV</span>Kết luận</div>
   <h2>Bốn điều mang về</h2>
@@ -912,12 +1088,12 @@ model.fit(X.drop(columns="y"), X["y"])
     <div class="b"><span class="n">3</span><h3>Thi nhiều lần</h3><p>Kết quả đổi theo tháng. SARIMA ổn định nhất trong nhóm thống kê.</p></div>
     <div class="r"><span class="n">4</span><h3>Thông tin hơn thuật toán</h3><p>XGBoost hơn SARIMA nhờ biến lễ. Bỏ biến lễ thì thua.</p></div>
   </div>
-  <p class="footnote">Kế hoạch hiện tại của cửa hàng vẫn có MAPE thấp hơn các mô hình ({{AVG:Store forecast}}%); xem slide 26.</p>
-  <div class="folio">30</div>
+  <p class="footnote">Kế hoạch hiện tại của cửa hàng vẫn có MAPE thấp hơn các mô hình ({{AVG:Store forecast}}%); xem slide 33.</p>
+  <div class="folio">37</div>
   <aside class="speaker">Bốn ý mang về. Câu hỏi đầu bài: mô hình phức tạp hơn có luôn tốt hơn không? Không. ARIMA phức tạp hơn Seasonal Naive nhưng kém hơn; XGBoost phức tạp hơn SARIMA rất nhiều nhưng chỉ hơn khoảng 1 điểm, và phần hơn đó đến từ thông tin lịch lễ. Câu hỏi có thể gặp: cửa hàng có dự báo riêng không (có cột Forecast Sales, nhưng trùng hoàn toàn với BP target, tức là kế hoạch phân bổ).</aside>
 </section>
 
-<!-- 31 Discussion -->
+<!-- 38 Discussion -->
 <section class="slide" aria-label="Câu hỏi thảo luận">
   <div class="kicker"><span class="sec">V</span>Câu hỏi thảo luận</div>
   <h2>Thảo luận</h2>
@@ -927,7 +1103,7 @@ model.fit(X.drop(columns="y"), X["y"])
     <div class="b"><span class="n">3</span><p>Nếu SARIMA cũng được biết lịch lễ (SARIMAX), bạn đoán nó có vượt XGBoost không? Vì sao?</p></div>
     <div class="r"><span class="n">4</span><p>Chuỗi còn có mùa vụ năm (Tết, mùa hè) mà mới có 20 tháng dữ liệu. Phương pháp nào xử lý được, phương pháp nào không?</p></div>
   </div>
-  <div class="folio">31</div>
+  <div class="folio">38</div>
   <aside class="speaker">Gợi ý trả lời. Câu 1: dùng trung bình hoặc trung vị cùng thứ của nhiều tuần, hoặc thay ngày lễ bằng giá trị bình thường trước khi chép. Câu 2: ngoài MAPE trung bình còn xét độ ổn định qua các tháng, khả năng giải thích, khoảng dự báo, chi phí vận hành; SARIMA thường hợp lý hơn. Câu 3: rất có thể thu hẹp hoặc xoá khoảng cách, vì phần hơn của XGBoost đến từ biến lễ; đây là thí nghiệm nên làm tiếp. Câu 4: 20 tháng chưa đủ hai chu kỳ năm để ước lượng mùa vụ năm tin cậy; cách làm là biến lịch (Tết, tháng) trong SARIMAX hoặc học máy, hoặc MSTL/TBATS cho nhiều chu kỳ mùa khi có đủ dữ liệu.</aside>
 </section>
 </main>

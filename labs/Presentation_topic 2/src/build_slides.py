@@ -3,13 +3,14 @@
 Run, in order:
     .venv/bin/python "labs/Presentation_topic 2/src/sales_forecast.py"   # backtest -> backtest.json
     .venv/bin/jupyter nbconvert --to notebook --execute --inplace "labs/Presentation_topic 2/notebooks/01_sales_forecasting.ipynb"
+    .venv/bin/python "labs/Presentation_topic 2/src/explain_models.py"   # formula slides -> explain.json
     .venv/bin/python "labs/Presentation_topic 2/src/build_slides.py"     # deck     -> slides/index.html
 
 Charts are the notebook's own outputs: every code cell whose metadata has
 "slide_figs": [name, ...] gives its PNG outputs, in order, as slides/figures/<name>.png.
 
 The output is one self-contained file: figures and fonts are embedded as base64,
-so the deck opens offline. Every number on the slides comes from backtest.json.
+so the deck opens offline. Every number on the slides comes from backtest.json, eda.json or explain.json.
 
 Placeholders in the template:
     {{FONTS}}                 @font-face rules for slides/fonts/*.ttf
@@ -20,6 +21,9 @@ Placeholders in the template:
     {{MASE:Method}}           mean MASE
     {{ABL:MAPE|MASE|YYYY-MM}} XGBoost without the holiday flag
     {{EDA:[neg:]a.b.c|d}}     a value from eda.json (STL, ACF/PACF, AIC, business facts) with d decimals
+    {{EX:[+]a.b|d}}           a value from explain.json (formula slides); + shows the sign
+    {{BARS:model}}            weight of each of the last 28 days in the 01/08 forecast
+    {{TREEPATH}}              path of 01/08 through the first XGBoost tree
     {{CRISP:n}}               the CRISP-DM phase strip with phase n (1-5) highlighted
     {{CODE:name}}             source of the notebook cell tagged slide_code=name (highlighted)
     {{OUT:name}}              text output (stdout and result) of that cell
@@ -32,6 +36,7 @@ import base64
 import html as htmllib
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 LAB_DIR = Path(__file__).resolve().parents[1]
@@ -177,11 +182,49 @@ def render_tex(page: str) -> str:
                   page, flags=re.S)
 
 
+DOW = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+
+
+def weight_bars(ex: dict, model: str, height: int = 165) -> str:
+    """One bar per past day: its weight (%) in the forecast for Saturday 01/08."""
+    w = [100 * v for v in ex["weights"][model]]
+    top = max(w)
+    cols = []
+    for day, v in zip(ex["days"], w):
+        d = date.fromisoformat(day)
+        px = round(abs(v) / top * height)
+        text = vn(v, 0 if v == 100 else 1)
+        up = f'<span class="val">{text}</span><i style="height:{px}px"></i>' if v >= 0.05 else ""
+        dn = f'<i style="height:{px}px"></i>' if v <= -0.05 else ""
+        same = " same" if d.weekday() == 5 else ""
+        cols.append(f'<div class="c{same}"><div class="up" style="height:{height + 28}px">{up}</div>'
+                    f'<div class="dn">{dn}</div><div class="d">{DOW[d.weekday()]}</div>'
+                    f'<div class="dt">{d.day:02d}/{d.month:02d}</div></div>')
+    cols.append(f'<div class="tg same"><div class="up" style="height:{height + 28}px"><i style="height:{height}px">?</i></div>'
+                '<div class="dn"></div><div class="d">T7</div><div class="dt">01/08</div></div>')
+    return f'<div class="bars" role="img" aria-label="Trọng số của 28 ngày trước trong dự báo 01/08">{"".join(cols)}</div>'
+
+
+def tree_path(ex: dict) -> str:
+    """The questions the first tree asks about 01/08, with the answers."""
+    names = {"holiday": "Là ngày lễ", "dow": "Thứ trong tuần", "day": "Ngày trong tháng", "month": "Tháng",
+             "mean_7": "Trung bình 7 ngày", "mean_28": "Trung bình 28 ngày", "lag_1": "Doanh số hôm qua"}
+    parts = []
+    for n in ex["xgb"]["path"]:
+        name = names.get(n["feature"]) or f'Doanh số {n["feature"][4:]} ngày trước'
+        parts.append(f'<div><p>{name} từ {vn(n["split"])} trở lên?</p>'
+                     f'<div class="v num">{vn(n["value"])} → {"Không" if n["less"] else "Có"}</div></div>')
+    pct = ex["xgb"]["tree1_pct"]
+    parts.append(f'<div class="leaf"><p>Rơi vào lá: chỉnh dự báo</p><div class="v num">{"+" if pct > 0 else ""}{vn(pct, 2)}%</div></div>')
+    return '<div class="tpath">' + '<div class="ar">→</div>'.join(parts) + "</div>"
+
+
 def main() -> None:
     export_notebook_figures()
     s = json.loads(SALES.read_text())
     by_month = {(r["month"], r["method"]): r for r in s["backtest"]}
     eda = json.loads((SALES.parent / "eda.json").read_text())
+    ex = json.loads((SALES.parent / "explain.json").read_text())
     html = TEMPLATE.read_text()
 
     nb_cells = notebook_cells_text()
@@ -218,6 +261,17 @@ def main() -> None:
             for part in path.split("."):
                 val = val[int(part)] if isinstance(val, list) else val[part]
             return vn(sign * val, int(digits or 1))
+        if kind == "EX":
+            path, _, digits = rest.partition("|")
+            val = ex
+            for part in path.lstrip("+").split("."):
+                val = val[part]
+            text = vn(val, int(digits or 1))
+            return "+" + text if path.startswith("+") and val > 0 else text
+        if kind == "BARS":
+            return weight_bars(ex, rest)
+        if kind == "TREEPATH":
+            return tree_path(ex)
         if kind == "M8":
             return vn(by_month[("2026-08", rest)]["MAPE"])
         if kind == "MON":
