@@ -34,10 +34,10 @@
 ## 2. Input & Output Contracts
 
 - **Inputs**:
-  - Source data: [`data/raw/...`](...)
+  - Source data: [`data/bronze/...`](...)
   - Config file: [`configs/...`](...)
 - **Outputs**:
-  - Processed artifacts: [`data/processed/...`](...)
+  - Conformed / feature artifacts: [`data/silver/...`](...), [`data/gold/...`](...)
   - Verified schema: tensor shape `(B, C, H, W)`, dtype `torch.float32`
 
 ---

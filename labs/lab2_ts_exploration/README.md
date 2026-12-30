@@ -88,5 +88,5 @@
 - Tests: `labs/lab2_ts_exploration/tests/`
 - Configs: `labs/lab2_ts_exploration/configs/`
 - Notebooks (analysis/plots only): `labs/lab2_ts_exploration/notebooks/`
-- Docs: `labs/lab2_ts_exploration/docs/` (`phases/`, `progress/`, `experiments/`, `bugs/`)
-- Experiment outputs: `labs/lab2_ts_exploration/experiments/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)
+- Docs: `labs/lab2_ts_exploration/docs/` (`phases/`, `progress/`, `docs/exp/`, `bugs/`)
+- Experiment outputs: `labs/lab2_ts_exploration/docs/exp/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)

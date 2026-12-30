@@ -64,5 +64,5 @@ Predict next-step consumption $y_{t+1}$ from historical lags of univariate serie
 - Tests: `labs/lab3_ml_forecasting/tests/`
 - Configs: `labs/lab3_ml_forecasting/configs/`
 - Notebooks (analysis/plots only): `labs/lab3_ml_forecasting/notebooks/`
-- Docs: `labs/lab3_ml_forecasting/docs/` (`phases/`, `progress/`, `experiments/`, `bugs/`)
-- Experiment outputs: `labs/lab3_ml_forecasting/experiments/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)
+- Docs: `labs/lab3_ml_forecasting/docs/` (`phases/`, `progress/`, `docs/exp/`, `bugs/`)
+- Experiment outputs: `labs/lab3_ml_forecasting/docs/exp/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)

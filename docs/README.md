@@ -39,7 +39,7 @@ docs/
 
 ### Modular Track Documentation (Labs 1–4)
 
-- All lab-specific phase specs, status trackers, experiment writeups, and bug reports are **colocated** inside each lab track under `labs/<lab>/docs/` (`phases/`, `progress/`, `experiments/`, `bugs/`).
+- All lab-specific phase specs, status trackers, experiment writeups, and bug reports are **colocated** inside each lab track under `labs/<lab>/docs/` (`phases/`, `progress/`, `docs/exp/`, `bugs/`).
 - Universal SOPs, course-wide specs (`DEFINE.md`, `DESIGN.md`), assignments, references, and AI logs remain in the global `/docs` root.
 - All unit-scoped documents MUST be indexed in [docs/DESIGN.md](DESIGN.md) so they remain discoverable from the repository root.
 

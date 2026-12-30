@@ -71,6 +71,7 @@ def test_multi_track_labs_layout():
     for lab in LAB_TRACKS:
         lab_dir = PROJECT_ROOT / lab
         assert (lab_dir / "README.md").is_file(), f"missing lab README: {lab}"
+        assert (lab_dir / "docs/exp/README.md").is_file(), f"missing lab exp index: {lab}"
         for sub in (
             "src",
             "tests",
@@ -78,12 +79,10 @@ def test_multi_track_labs_layout():
             "notebooks",
             "docs/phases",
             "docs/progress",
-            "docs/experiments",
+            "docs/exp",
             "docs/bugs",
-            "experiments/example/runs",
-            "experiments/example/results",
-            "experiments/example/plots",
-            "experiments/example/checkpoints",
+            "docs/exp/example/results",
+            "docs/exp/example/plots",
         ):
             assert (lab_dir / sub).is_dir(), f"missing lab dir: {lab}/{sub}"
 
@@ -96,7 +95,7 @@ def test_constitutional_agents_isolation():
     assert (agents_dir / "templates").is_dir()
 
     # Forbidden mutable directories inside agents/
-    forbidden_dirs = ("phases", "progress", "experiments", "bugs", "references")
+    forbidden_dirs = ("phases", "progress", "experiments", "exp", "bugs", "references")
     for d in forbidden_dirs:
         assert not (agents_dir / d).exists(), f"mutable directory '{d}' must not exist in agents/"
 

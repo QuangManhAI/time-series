@@ -60,5 +60,5 @@
 - Tests: `labs/lab1_ts_foundations/tests/`
 - Configs: `labs/lab1_ts_foundations/configs/`
 - Notebooks (analysis/plots only): `labs/lab1_ts_foundations/notebooks/`
-- Docs: `labs/lab1_ts_foundations/docs/` (`phases/`, `progress/`, `experiments/`, `bugs/`)
-- Experiment outputs: `labs/lab1_ts_foundations/experiments/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)
+- Docs: `labs/lab1_ts_foundations/docs/` (`phases/`, `progress/`, `docs/exp/`, `bugs/`)
+- Experiment outputs: `labs/lab1_ts_foundations/docs/exp/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)

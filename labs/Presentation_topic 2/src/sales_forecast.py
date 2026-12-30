@@ -2,7 +2,7 @@
 
 Data: ``data/tpc-data/DSR_- 08.2026.xlsx``, sheet ``Sales data`` (one store, daily,
 2025-01-01..2026-08-31). The workbook is an internal report and stays local
-(gitignored). Artifacts written to ``experiments/sales_daily/results/`` hold only
+(gitignored). Artifacts written to ``docs/exp/sales_daily/results/`` hold only
 scale-free metrics and sales as an index (mean daily sales of 2025 = 100), never
 the raw VND figures.
 
@@ -38,7 +38,7 @@ from xgboost import XGBRegressor
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_PATH = PROJECT_ROOT / "data" / "tpc-data" / "DSR_- 08.2026.xlsx"
-RESULTS_DIR = Path(__file__).resolve().parents[1] / "experiments" / "sales_daily" / "results"
+RESULTS_DIR = Path(__file__).resolve().parents[1] / "docs" / "exp" / "sales_daily" / "results"
 
 SEASON = 7
 TEST_MONTHS = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08"]

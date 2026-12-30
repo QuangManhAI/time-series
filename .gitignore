@@ -22,17 +22,17 @@ build/
 /data/*.csv
 /data/*.parquet
 
-# Experiment outputs (per-lab experiment subfolders: labs/<lab>/experiments/<experiment>/...)
-# Track plots, results & scripts; ignore heavy weights, run state & DBs
-/labs/*/experiments/*/checkpoints/*.pt
-!/labs/*/experiments/*/checkpoints/.gitkeep
-/labs/*/experiments/*/runs/*
-!/labs/*/experiments/*/runs/.gitkeep
-/labs/*/experiments/*/results/**/*.npz
-/labs/*/experiments/*/results/**/*.pt
-/labs/*/experiments/**/tb_logs/
-/labs/*/experiments/**/*.db
-/labs/*/experiments/**/*.sqlite
+# Unified experiment outputs (labs/<lab>/docs/exp/<experiment>/ or docs/exp/<experiment>/)
+# Track README.md, plots/, and lightweight results/; ignore heavy weights, caches, run state & DBs
+**/docs/exp/**/*.pt
+**/docs/exp/**/*.pth
+**/docs/exp/**/*.safetensors
+**/docs/exp/**/*.npz
+**/docs/exp/**/runs/
+**/docs/exp/**/checkpoints/
+**/docs/exp/**/tb_logs/
+**/docs/exp/**/*.db
+**/docs/exp/**/*.sqlite
 
 # Virtual environment
 .venv/

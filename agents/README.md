@@ -51,7 +51,7 @@ To keep projects clean, verifiable, and free of context rot:
   - `docs/DEFINE.md` & `docs/DESIGN.md`: Mandatory pre-code problem definition and system design.
   - `docs/phases/`: Technical phase specifications (`<PHASE>.md`).
   - `docs/progress/`: Live task status files (`<PHASE>_STATUS.md`).
-  - `docs/experiments/`: Empirical logs and hypothesis reports.
+  - `docs/exp/`: Unified self-contained experiment folders (`<exp>/{README.md, plots/, results/}`).
   - `docs/bugs/`: Documented bug reports (`BUG_<NN>_<SHORT>.md`).
   - `docs/AI-Human-logs/`: Per-contributor AI usage accountability logs (`<Name>.md`).
   - `docs/shared/`: Shared SOPs, setup manuals (`HOW_TO_SETUP_AI_AGENT.md`), and handoffs.

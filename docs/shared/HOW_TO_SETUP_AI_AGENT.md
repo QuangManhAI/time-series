@@ -56,7 +56,7 @@ Create phase technical contracts under `docs/phases/<PHASE>.md` using `agents/te
 
 ## Step 6: Verify and Maintain Folder Structure
 
-Ensure planned module paths align with [agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md](../../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md) and keep per-experiment outputs under `experiments/<experiment>/`.
+Ensure planned module paths align with [agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md](../../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md) and keep per-experiment outputs under `docs/exp/<experiment>/`.
 
 ---
 

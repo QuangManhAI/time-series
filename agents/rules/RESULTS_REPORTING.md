@@ -2,9 +2,9 @@
 
 - **Motivation/Background**: Results shown to teammates or teachers were often bare numbers (e.g. `test_acc=97.21%`) with no context, making them unverifiable and hard to interpret.
 - **Purpose**: Make the 5W1H principle (What, Why, When, Where, Who, How) mandatory for every metric presented in docs, notebooks, or reports.
-- **Overview Pipeline**: Applies to every result in `agents/experiments/*.md`, `experiments/<experiment>/results/*`, and analysis notebooks.
+- **Overview Pipeline**: Applies to every result in `docs/exp/<exp>/README.md`, `docs/exp/<exp>/results/*`, and analysis notebooks.
 - **Detailed Plan**: §1 the 5W1H rule; §2 the required block format; §3 metric-description pairs (project-definable); §4 where it applies; §5 checklist.
-- **References**: `agents/experiments/README.md`, `experiments/<experiment>/results/README.md`, `agents/rules/MD_CONVENTION.md`.
+- **References**: `docs/exp/README.md`, `docs/exp/example/results/README.md`, `agents/rules/MD_CONVENTION.md`.
 - **Created**: 2026-07-25T00:00:00+07:00
 - **Last Updated**: 2026-09-06T20:55:00+07:00
 
@@ -41,7 +41,7 @@ Insert this block (or the equivalent table) before any results table in a report
 > - **What**: ...
 > - **Why**: ...
 > - **When**: measured <date> on checkpoint <name> (epoch <n>, seed <s>).
-> - **Where**: artifacts in `experiments/<experiment>/results/<file>.json`; run on <device>.
+> - **Where**: artifacts in `docs/exp/<experiment>/results/<file>.json`; run on <device>.
 > - **Who**: <author> — for <audience>.
 > - **How**: <evaluation protocol, hyperparameters, leakage guarantees>.
 ```
@@ -73,8 +73,8 @@ throughput, F1 per class). Common starting points:
 
 ## 4. Where It Applies
 
-- `agents/experiments/*.md` result tables (add the block above each table).
-- `experiments/<experiment>/results/README.md` metric index (every file gets What/Why/How).
+- `docs/exp/<exp>/README.md` result tables (add the block above each table).
+- `docs/exp/<exp>/results/README.md` metric index (every file gets What/Why/How).
 - Notebook analysis sections that present numbers to an audience.
 - Any message to teammates/teachers quoting a metric.
 

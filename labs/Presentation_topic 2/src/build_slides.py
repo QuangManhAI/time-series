@@ -43,7 +43,7 @@ from datetime import date
 from pathlib import Path
 
 LAB_DIR = Path(__file__).resolve().parents[1]
-SALES = LAB_DIR / "experiments" / "sales_daily" / "results" / "backtest.json"
+SALES = LAB_DIR / "docs" / "exp" / "sales_daily" / "results" / "backtest.json"
 TEMPLATE = LAB_DIR / "slides" / "template.html"
 OUTPUT = LAB_DIR / "slides" / "index.html"
 FIG_DIR = LAB_DIR / "slides" / "figures"

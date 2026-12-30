@@ -36,7 +36,7 @@ The very first cell of every Jupyter notebook in `notebooks/` MUST be a Markdown
 ## References & Consumed Artifacts
 
 - **Source Code**: [`src/...`](../src/...)
-- **Checkpoints**: [`experiments/runs/...`](../experiments/runs/...)
+- **Checkpoints**: [`docs/exp/<exp>/runs/...`](../docs/exp/<exp>/runs/...)
 - **Configuration**: [`configs/...`](../configs/...)
 - **Governing Rule**: [`agents/rules/LOGGING_CHECKPOINT_RULES.md`](../agents/rules/LOGGING_CHECKPOINT_RULES.md)
 ```
@@ -46,7 +46,7 @@ The very first cell of every Jupyter notebook in `notebooks/` MUST be a Markdown
 ## 2. Mandatory References Block
 
 - Every notebook must explicitly list and link all upstream Python modules from `src/` that it imports.
-- Every notebook analyzing trained models must link the exact checkpoint or results file under `experiments/`.
+- Every notebook analyzing trained models must link the exact checkpoint or results file under `docs/exp/` (or `labs/<lab>/docs/exp/`).
 - All links must use working relative paths.
 
 ---
@@ -54,4 +54,4 @@ The very first cell of every Jupyter notebook in `notebooks/` MUST be a Markdown
 ## 3. Prohibited Notebook Behaviors
 
 1. **NO TRAINING IN NOTEBOOKS:** Training loops (`for epoch in range(epochs):`) are strictly prohibited in notebooks. All training must be executed from scripts.
-2. **NO UNTRACKED OUTPUTS:** Derived figures or tables intended for reports must be exported by scripts into `experiments/results/`.
+2. **NO UNTRACKED OUTPUTS:** Derived figures or tables intended for reports must be exported by scripts into `docs/exp/<exp>/plots/` or `docs/exp/<exp>/results/`.

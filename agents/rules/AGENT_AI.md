@@ -121,6 +121,6 @@ When work is paused, interrupted, or handed off between sessions/agents:
 1. **No Code Before Specification:** Never write feature or application code before `docs/DEFINE.md` and `docs/DESIGN.md` are populated and reviewed.
 2. **No Monolithic Tangling:** Do not couple unrelated components via global mutable state, hidden side effects, or circular imports; keep feature/experiment code isolated behind clear module boundaries.
 3. **Never Train in Notebooks (for ML/DL/RL runs):** All training loops must execute as reproducible scripts with full-state checkpointing ([agents/rules/LOGGING_CHECKPOINT_RULES.md](LOGGING_CHECKPOINT_RULES.md)).
-4. **Never Overwrite Raw Data:** `data/raw/` is strictly read-only.
+4. **Never Overwrite Raw Data:** `data/bronze/` is strictly read-only.
 5. **No Unbounded Package Versions:** Avoid unpinned wildcards in core dependencies.
 6. **No Destructive Operations Without Confirmation:** Never reset Git history, delete checkpoints, or purge runs directories without explicit human authorization.

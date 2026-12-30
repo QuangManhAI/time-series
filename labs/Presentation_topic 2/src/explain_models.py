@@ -4,7 +4,7 @@ Every model is fitted on all days up to 31/07/2026 (the last backtest fold) and 
 forecast is split into the terms of its formula. For the linear models the weight of each of the
 last 28 days is d(forecast)/d(y_day) with the fitted parameters held fixed.
 
-Output: experiments/sales_daily/results/explain.json (index, 2025 mean = 100; no VND).
+Output: docs/exp/sales_daily/results/explain.json (index, 2025 mean = 100; no VND).
 Run:    .venv/bin/python "labs/Presentation_topic 2/src/explain_models.py"
 """
 

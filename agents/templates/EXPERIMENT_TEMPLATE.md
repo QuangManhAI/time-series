@@ -2,7 +2,7 @@
 
 - **Motivation/Background**: Systematic deep learning experimentation requires formal hypotheses, isolated variables, and reproducible artifacts to prevent confounding results.
 - **Purpose**: Document the objective, single variable changed, baseline comparison, 5W1H results, and findings for an individual experiment.
-- **Overview Pipeline**: Copy into `docs/experiments/<EXP_ID>_<NAME>.md` prior to executing the experiment, then populate results upon completion.
+- **Overview Pipeline**: Create `docs/exp/<exp_name>/` (or `labs/<lab>/docs/exp/<exp_name>/`) with `README.md`, `plots/`, and `results/`. Copy this template into `README.md` prior to executing the experiment, then populate results upon completion.
 - **Detailed Plan**: §1 Objective & Hypothesis; §2 Controlled Variables; §3 Setup & Hyperparameters; §4 Empirical Results (5W1H); §5 Key Findings & Regressions; §6 Reproduction Protocol.
 - **References**: `agents/rules/MD_CONVENTION.md`, `agents/rules/RESULTS_REPORTING.md`, `agents/rules/LOGGING_CHECKPOINT_RULES.md`.
 - **Created**: YYYY-MM-DDTHH:MM:SS±HH:MM
@@ -16,7 +16,7 @@
 - **Title**: `<e.g. RandAugment + Cutout on ConvNeXt-Tiny>`
 - **Status**: [To Do | In Progress | Completed | Superseded | Canceled]
 - **Target Script**: [`src/experiments/...`](...)
-- **Output Directory**: [`experiments/<experiment>/runs/...`](...)
+- **Output Directory**: [`docs/exp/<exp_name>/`](.) (`plots/`, `results/` tracked; `runs/`, `checkpoints/` gitignored)
 
 ---
 
@@ -53,7 +53,7 @@
 > - **What**: Top-1 Accuracy on test split
 > - **Why**: Measure generalization gain over baseline
 > - **When**: Measured YYYY-MM-DD on checkpoint `<run_name>_best.pt`
-> - **Where**: Artifacts in `experiments/<experiment>/runs/<run_dir>/`; run on `<device>`
+> - **Where**: Artifacts in `docs/exp/<exp_name>/results/<file>.json` and `plots/`; run on `<device>`
 > - **Who**: `<author/team>`
 > - **How**: Evaluated with deterministic evaluation protocol, no TTA
 
@@ -81,7 +81,7 @@
 python -m src.experiments.<script_name> --epochs 30 --seed 42
 
 # Evaluate checkpoint
-python -m src.eval.evaluate_model --checkpoint experiments/<experiment>/runs/<run_dir>/checkpoints/<run>_best.pt
+python -m src.eval.evaluate_model --checkpoint docs/exp/<exp_name>/runs/<run_dir>/checkpoints/<run>_best.pt
 ```
 
 ---
@@ -90,4 +90,4 @@ python -m src.eval.evaluate_model --checkpoint experiments/<experiment>/runs/<ru
 
 - Interactive Notebook Analysis: [`notebooks/...`](...)
 - Task Status: [`docs/progress/<PHASE>_STATUS.md`](...)
-- Master Experiment Index: [`docs/experiments/README.md`](README.md)
+- Master Experiment Index: [`docs/exp/README.md`](../README.md)

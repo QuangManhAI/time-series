@@ -44,8 +44,12 @@
 ## 2. Directory Structure
 
 ```
-<project>/experiments/<experiment>/    # one folder per experiment; see experiments/example/ for the template skeleton
-├── runs/                              # one directory per run (all run state lives here)
+<project>/docs/exp/<experiment>/       # one self-contained folder per experiment; see docs/exp/example/
+├── README.md                          # Experiment report (hypothesis, setup, 5W1H results & analysis)
+├── plots/                             # Tracked figures (.png/.svg)
+├── results/                           # Consolidated lightweight JSON/CSV outputs + 5W1H README.md
+│   └── README.md                      # index: every artifact, described (5W1H)
+├── runs/                              # gitignored: one directory per run (all run state lives here)
 │   ├── <YYYYmmdd_HHMMSS>_<run_name>/  # e.g. 20260810_091530_<run_name>
 │   │   ├── checkpoints/
 │   │   │   ├── <run_name>_best.pt     # best tracked-metric state
@@ -57,10 +61,7 @@
 │   │   │   └── <run_name>_history.jsonl   # one JSON line per epoch
 │   │   └── tensorboard/               # optional TensorBoard event files
 │   └── registry.json                  # run_name -> latest run dir (artifact loading)
-├── results/                           # cross-run outputs, WRITTEN ONLY BY SCRIPTS
-│   └── README.md                      # index: every artifact, described (5W1H)
-├── checkpoints/                       # LEGACY flat location (read-only fallback)
-└── plots/                             # generated figures
+└── checkpoints/                       # gitignored: LEGACY flat location (read-only fallback)
 ```
 
 - The **run directory is created once by `RunLogger`**; every artifact of a run
@@ -123,11 +124,11 @@ Interruption safety: `_last.pt` is written **after every epoch**, so at most one
 ## 6. Metrics Storage & Compression
 
 - **Automatic persistence is mandatory**: at the end of a successful (or
-  interrupted-but-checkpointed) run, `experiments/<experiment>/runs/<ts>_<run>/` must already
+  interrupted-but-checkpointed) run, `docs/exp/<experiment>/runs/<ts>_<run>/` must already
   contain the config, the JSONL history, the log file, and both checkpoints —
   produced by the run itself, with no notebook step.
 - Per-epoch metrics append as one JSON line to `<run_name>_history.jsonl` (append-only, cheap, crash-safe).
-- Large derived arrays (probability matrices, features) are written automatically by the run as **compressed NPZ** (`np.savez_compressed`) — in the run's `metrics/` or the feature's `experiments/<experiment>/results/` dir, as declared in its config.
+- Large derived arrays (probability matrices, features) are written automatically by the run as **compressed NPZ** (`np.savez_compressed`) — gitignored under `docs/exp/<experiment>/` or stored externally as declared in its config.
 - Log files auto-rotate: when a `.log` exceeds **20 MB** it is gzip-archived (`<run_name>.<n>.log.gz`, keep 3 archives) and truncated.
 - Rule of thumb: one JSON/JSONL file per *logical unit* (run history, config, consolidated results); never one file per epoch.
 - Old consolidated artifacts under `results/` may be gzip-archived (`.json.gz`) when > 10 MB; keep the `results/README.md` index current.
@@ -137,7 +138,7 @@ Interruption safety: `_last.pt` is written **after every epoch**, so at most one
 - Every run writes to: console (live progress line: epoch, batch, loss, acc, lr, ETA), `<run_name>.log`, and `metrics/`.
 - Real-time monitoring options:
   - **Lightweight (always on, zero dependencies)**: `RunLogger.progress()` single-line updates + `epoch_summary()` per epoch.
-  - **TensorBoard (optional)**: an opt-in `--tb` flag enables `SummaryWriter` per run (`runs/<ts>_<run>/tensorboard`); view with `tensorboard --logdir experiments/<experiment>/runs`.
+  - **TensorBoard (optional)**: an opt-in `--tb` flag enables `SummaryWriter` per run (`runs/<ts>_<run>/tensorboard`); view with `tensorboard --logdir docs/exp/<experiment>/runs`.
 - Log lines are timestamped `[HH:MM:SS] [LEVEL] message`; levels: `INFO`, `TRAIN` (epoch summaries), `WARN`, `ERROR`.
 
 ## 8. Acceptance Checklist
@@ -148,7 +149,7 @@ Interruption safety: `_last.pt` is written **after every epoch**, so at most one
 - [ ] `--resume` restores and continues (verified by re-running after interruption).
 - [ ] Checkpoint loads with `weights_only=True`.
 - [ ] Consolidated outputs are indexed in `results/README.md` with 5W1H context.
-- [ ] Registry updated: `experiments/<experiment>/runs/registry.json` points at the latest run dir.
+- [ ] Registry updated: `docs/exp/<experiment>/runs/registry.json` points at the latest run dir.
 
 ---
 
@@ -162,8 +163,8 @@ Interruption safety: `_last.pt` is written **after every epoch**, so at most one
   (`--epochs`, `--seed`, `--resume`, `--force-resume`, `--tb`, `--smoke`).
 - **Meta-model scripts**: `python -m src.experiments.<experiment>_train` (if any).
 - **Run names**: `<Model>-<variant>` (e.g. `<ModelA>-baseline`, `<ModelA>-finetune`).
-- **Consolidated outputs (script-written)**: `experiments/<experiment>/results/` — JSON
-  metrics, NPZ arrays, state dicts, config; index them in
-  `experiments/<experiment>/results/README.md` with 5W1H.
+- **Consolidated outputs (script-written)**: `docs/exp/<experiment>/results/` — JSON
+  metrics, CSV tables, and config (`.npz`/`.pt` stay gitignored); index them in
+  `docs/exp/<experiment>/results/README.md` with 5W1H.
 - **Notebooks** (`notebooks/<analysis>.ipynb`) load these artifacts for
   analysis only.

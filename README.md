@@ -35,7 +35,7 @@ flowchart LR
     SPECS["docs/ (DEFINE.md, DESIGN.md, assignments/, AI-Human-logs/)"]
     UTILS["src/utils/ (Shared Seeding, Logging, Metrics Helpers)"]
     DATA["data/ Medallion Lakehouse\nbronze/ → silver/ → gold/"]
-    LABS["labs/lab{1..4}_*/ (Isolated src/, tests/, configs/, experiments/)"]
+    LABS["labs/lab{1..4}_*/ (Isolated src/, tests/, configs/, docs/exp/)"]
 
     GOV --> LABS
     SPECS --> LABS
@@ -64,10 +64,10 @@ time-series/
 │   ├── references/                    # Tool guides, API recipes, & Git/CI SOPs
 │   └── shared/                        # Agent setup SOP & handoff template
 ├── labs/                              # Multi-Track self-contained lab units
-│   ├── lab1_ts_foundations/           # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
-│   ├── lab2_ts_exploration/           # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
-│   ├── lab3_ml_forecasting/           # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
-│   └── lab4_multivariate_forecasting/ # src/, tests/, configs/, notebooks/, docs/, experiments/<exp>/
+│   ├── lab1_ts_foundations/           # src/, tests/, configs/, notebooks/, docs/, docs/exp/<exp>/
+│   ├── lab2_ts_exploration/           # src/, tests/, configs/, notebooks/, docs/, docs/exp/<exp>/
+│   ├── lab3_ml_forecasting/           # src/, tests/, configs/, notebooks/, docs/, docs/exp/<exp>/
+│   └── lab4_multivariate_forecasting/ # src/, tests/, configs/, notebooks/, docs/, docs/exp/<exp>/
 ├── src/                               # Shared repository utilities (src/utils/)
 ├── requirements/                      # Dependency specs (pandas, statsmodels, xgboost, torch)
 ├── pyproject.toml                     # Editable packaging discovering src* and labs*
@@ -114,7 +114,7 @@ Populate as each lab milestone completes per [agents/rules/RESULTS_REPORTING.md]
 
 | Lab Track | Dataset | Models / Methods | Key Metrics | Artifact Path |
 | :--- | :--- | :--- | :---: | :--- |
-| Lab 1 | Starter Time Series | Medallion Pipeline & Baseline Diagnostics | `TBD` | `labs/lab1_ts_foundations/experiments/` |
-| Lab 2 | `AirPassengers` / `Daily-Min-Temperatures` | ACF/PACF, White Noise, STL/Classical Decomp | `TBD` | `labs/lab2_ts_exploration/experiments/` |
-| Lab 3 | `AEP_hourly.csv` | XGBoost vs. Linear Regression / Random Forest | `TBD` | `labs/lab3_ml_forecasting/experiments/` |
-| Lab 4 | UCI Electricity Load + Weather (`METR-LA` Adv.) | VAR vs. XGBoost vs. LSTM (`RMSE`, `MAE`, `MAPE`) | `TBD` | `labs/lab4_multivariate_forecasting/experiments/` |
+| Lab 1 | Starter Time Series | Medallion Pipeline & Baseline Diagnostics | `TBD` | `labs/lab1_ts_foundations/docs/exp/` |
+| Lab 2 | `AirPassengers` / `Daily-Min-Temperatures` | ACF/PACF, White Noise, STL/Classical Decomp | `TBD` | `labs/lab2_ts_exploration/docs/exp/` |
+| Lab 3 | `AEP_hourly.csv` | XGBoost vs. Linear Regression / Random Forest | `TBD` | `labs/lab3_ml_forecasting/docs/exp/` |
+| Lab 4 | UCI Electricity Load + Weather (`METR-LA` Adv.) | VAR vs. XGBoost vs. LSTM (`RMSE`, `MAE`, `MAPE`) | `TBD` | `labs/lab4_multivariate_forecasting/docs/exp/` |
