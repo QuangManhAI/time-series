@@ -1,4 +1,4 @@
-# lab1_ts_foundations — Unified Experiment Hub (`docs/exp/`)
+﻿# lab1_ts_foundations — Unified Experiment Hub (`docs/exp/`)
 
 - **Motivation/Background**: Colocates every experiment report, plot, and lightweight result inside a single self-contained folder under `labs/lab1_ts_foundations/docs/exp/<exp_name>/`.
 - **Purpose**: Provide a single index of all experiments in `lab1_ts_foundations`.
@@ -15,4 +15,3 @@
 | Experiment | Summary | Status |
 | :--- | :--- | :--- |
 | [airpassengers_baseline/](airpassengers_baseline/) | Lab experiment outputs (plots & lightweight results) | Active |
-| [example/](example/README.md) | Reference folder skeleton for unified experiment tracking | Template |
