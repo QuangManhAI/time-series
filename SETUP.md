@@ -94,7 +94,7 @@ git commit -m "chore: bootstrap project from Project_template"
 git branch -M main
 ```
 
-*Note:* Do not commit `data/`, `experiments/*/runs/`, `.venv/`, or binary weights — `.gitignore` already excludes them.
+*Note:* Do not commit `data/`, `**/docs/exp/**/runs/`, `.venv/`, or binary weights — `.gitignore` already excludes them.
 
 ---
 

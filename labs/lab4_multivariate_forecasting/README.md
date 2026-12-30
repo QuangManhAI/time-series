@@ -80,5 +80,5 @@
 - Tests: `labs/lab4_multivariate_forecasting/tests/`
 - Configs: `labs/lab4_multivariate_forecasting/configs/`
 - Notebooks (analysis/plots only): `labs/lab4_multivariate_forecasting/notebooks/`
-- Docs: `labs/lab4_multivariate_forecasting/docs/` (`phases/`, `progress/`, `experiments/`, `bugs/`)
-- Experiment outputs: `labs/lab4_multivariate_forecasting/experiments/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)
+- Docs: `labs/lab4_multivariate_forecasting/docs/` (`phases/`, `progress/`, `docs/exp/`, `bugs/`)
+- Experiment outputs: `labs/lab4_multivariate_forecasting/docs/exp/<experiment>/` (`runs/`, `results/`, `plots/`, `checkpoints/`)

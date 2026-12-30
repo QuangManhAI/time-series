@@ -43,7 +43,7 @@
    - Flag deprecated, un-namespaced, or circular imports.
 3. **Artifact Claims vs Reality:**
    - Cross-check claims in status reports (`docs/progress/*_STATUS.md` or unit status files).
-   - If a status doc claims training is complete, verify that the physical checkpoint file exists in `experiments/runs/` or `experiments/results/`.
+   - If a status doc claims training is complete, verify that the physical checkpoint file exists in `docs/exp/<exp>/runs/` (or configured external checkpoint dir).
 4. **Naming & Convention Compliance:**
    - Check recently modified files against [agents/rules/NAMING_CONVENTION.md](NAMING_CONVENTION.md).
 5. **Git Working Tree State:**

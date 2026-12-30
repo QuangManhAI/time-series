@@ -87,7 +87,7 @@ For documents that track plans, audits, bug fixes, or phase specifications, incl
 | **Header Timestamps** | Mandatory `Created` and `Last Updated` in ISO 8601 (`YYYY-MM-DDTHH:MM:SS±HH:MM`). |
 | **Single-variable principle** | One changed factor per experiment; explicitly state what is held constant. |
 | **Cross-reference links** | Mandatory relative markdown links for all code, notebook, config, and doc paths. |
-| **Output dirs** | `experiments/runs/<ts>_<run>/` (run state), `experiments/results/<experiment>/` (consolidated outputs). |
+| **Output dirs** | `docs/exp/<experiment>/` (`README.md`, `plots/`, `results/` tracked; `runs/` & `checkpoints/` gitignored). |
 | **Notebook headers** | Follow `NOTEBOOK_HEADER_CONVENTION.md` including `## References` and timestamp. |
 | **Results (5W1H)** | Every reported metric carries full 5W1H context per `RESULTS_REPORTING.md`. |
 | **Separators** | `---` after header and between major sections. |

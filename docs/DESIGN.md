@@ -32,7 +32,7 @@ flowchart TB
     MED -->|"bronze → silver → gold artifacts"| L1 & L2 & L3 & L4
 ```
 
-- **Isolation Rule:** Each lab (`labs/lab*`) owns its own `src/`, `tests/`, `configs/`, `notebooks/`, `docs/`, and `experiments/<experiment>/`. Lab tracks never import internal modules from other lab tracks directly; shared utilities (seeding, logging, forecast metrics `MAE`/`RMSE`/`MAPE`/`SMAPE`/`MASE`, Medallion path helpers) live in root `src/utils/`.
+- **Isolation Rule:** Each lab (`labs/lab*`) owns its own `src/`, `tests/`, `configs/`, `notebooks/`, `docs/`, and `docs/exp/<experiment>/`. Lab tracks never import internal modules from other lab tracks directly; shared utilities (seeding, logging, forecast metrics `MAE`/`RMSE`/`MAPE`/`SMAPE`/`MASE`, Medallion path helpers) live in root `src/utils/`.
 
 ---
 
@@ -63,9 +63,9 @@ flowchart TB
   ├── docs/                      # Lab-scoped phase specs, trackers, experiments, & bugs
   │   ├── phases/
   │   ├── progress/
-  │   ├── experiments/
+  │   ├── docs/exp/
   │   └── bugs/
-  └── experiments/
+  └── docs/exp/
       └── <experiment>/          # Isolated per-experiment artifacts (see example/)
           ├── checkpoints/
           ├── plots/
@@ -80,7 +80,7 @@ flowchart TB
 1. **Bronze Ingestion (`data/bronze/`):** Raw source files (`AirPassengers.csv`, `Daily-Min-Temperatures.csv`, `AEP_hourly.csv`, UCI Load+Weather, `METR-LA`/`PEMS-BAY`) land unmodified.
 2. **Silver Conformance (`data/silver/`):** Scripts parse timestamps to ISO/UTC, remove duplicates, sort chronologically, resample to regular frequency, and impute/flag missing values & outliers.
 3. **Gold Feature Engineering (`data/gold/`):** Scripts split data **chronologically** (e.g., 80/20 or 70/15/15), fit scalers (`StandardScaler`) **exclusively on train**, generate lags/rolling/calendar features or 3D sequence tensors `(N, L, C)`, and persist Gold artifacts.
-4. **Modeling, Backtesting & Reporting (`labs/<lab>/experiments/<exp>/`):** CLI scripts train VAR / XGBoost / Random Forest / PyTorch LSTM, execute walk-forward validation, and save metrics (`.json`), run logs (`.jsonl`), checkpoints (`.pt`), and plots (`.png`).
+4. **Modeling, Backtesting & Reporting (`labs/<lab>/docs/exp/<exp>/`):** CLI scripts train VAR / XGBoost / Random Forest / PyTorch LSTM, execute walk-forward validation, and save metrics (`.json`), run logs (`.jsonl`), checkpoints (`.pt`), and plots (`.png`).
 
 ---
 
@@ -90,7 +90,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | **Medallion Pipeline** | `ingest_bronze(...)`, `build_silver(...)`, `build_gold(...)` | Pure, deterministic functions with zero future leakage |
 | **Forecaster Interface** | `fit(X_train, y_train, ...)`, `predict(X_test) -> np.ndarray` | Uniform evaluation across VAR, XGBoost, RF, and LSTM |
-| **CLI Runner** | `python -m labs.<lab>.src.<script> --config labs/<lab>/configs/<cfg>.yaml` | Persists outputs to `labs/<lab>/experiments/<exp>/` |
+| **CLI Runner** | `python -m labs.<lab>.src.<script> --config labs/<lab>/configs/<cfg>.yaml` | Persists outputs to `labs/<lab>/docs/exp/<exp>/` |
 | **Lab Test Suite** | `pytest labs/<lab>/tests -v` | Fast (<10s) synthetic-series CPU smoke/unit tests |
 
 ---

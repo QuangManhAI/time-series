@@ -53,7 +53,7 @@ project_root/
 │   ├── shared/                            # Universal SOPs & handoffs
 │   ├── phases/                            # Phase specifications (01_DATA_PREP.md, etc.)
 │   ├── progress/                          # Live session trackers (*_STATUS.md)
-│   ├── experiments/                       # Experiment writeups & hypotheses
+│   ├── exp/                               # Unified experiments: <exp>/{README.md, plots/, results/}
 │   ├── bugs/                              # Bug diagnoses & regression tests
 │   └── references/                        # Reusable guides (Git, Optuna, etc.)
 ├── src/                                   # Maintainable Python package (flat layers)
@@ -64,8 +64,7 @@ project_root/
 │   ├── experiments/
 │   └── utils/
 ├── configs/                               # Centralized YAML configurations
-├── data/                                  # raw/ (immutable) & processed/
-├── experiments/                           # Runtime artifacts: runs/ (checkpoints) & results/
+├── data/                                  # bronze/ (raw), silver/ (cleaned), gold/ (model-ready)
 ├── notebooks/                             # Exploratory demos & analysis only (NO training)
 ├── requirements/                          # Multi-tier dependency specs (base.txt, dev.txt)
 ├── requirements.txt                       # Proxy referencing requirements/dev.txt
@@ -101,18 +100,16 @@ project_root/
 │   │   ├── code/ (or src/)                # Track-specific models, datasets, & training scripts
 │   │   ├── tests/                         # Track-specific test battery
 │   │   ├── configs/                       # Track-specific hyperparameters & configs
-│   │   ├── docs/                          # Track-specific specs (phases, hypotheses, bugs)
+│   │   ├── docs/                          # Track-specific specs (phases, exp, bugs)
 │   │   │   ├── phases/
-│   │   │   ├── experiments/
+│   │   │   ├── exp/                       # Unified: <exp>/{README.md, plots/, results/} (runs/ gitignored)
 │   │   │   └── bugs/
-│   │   └── experiments/                   # Track runtime outputs: runs/ & results/
 │   │
 │   └── track_beta/                        # Independent second feature or lab track
 │       ├── code/
 │       ├── tests/
 │       ├── configs/
-│       ├── docs/
-│       └── experiments/
+│       └── docs/                          # includes docs/exp/<exp>/{README.md, plots/, results/}
 │
 ├── pyproject.toml                         # Unified packaging discoverable across all tracks
 └── tests/                                 # Global cross-cutting integration & smoke tests
@@ -132,13 +129,13 @@ project_root/
 | **Shared Engineering SOPs**          | **Global**    | `docs/shared/` (`HOW_TO_SETUP_AI_AGENT.md`, `HANDOFF_TEMPLATE.md`, etc.)                  | Cross-cutting operational protocols used identically by all tracks.                                                           |
 | **Dependency & Build Config**        | **Global**    | `pyproject.toml`, `requirements/` (`base.txt`, `dev.txt`), `.github/workflows/ci.yml` | Unified packaging discovery, central linting, and CI pipeline execution.                                                      |
 | **Cross-Track Integration Tests**    | **Global**    | Root`tests/` (`test_smoke.py`, cross-system workflows)                                      | Validates that all tracks co-exist cleanly without package or dependency collisions.                                          |
-| **System Benchmark Reports**         | **Global**    | `docs/experiments/` & `experiments/results/`                                                | Comparative analyses that benchmark multiple tracks against each other.                                                       |
+| **System Benchmark Reports**         | **Global**    | `docs/exp/<exp_name>/` (`README.md`, `plots/`, `results/`)                                   | Comparative analyses that benchmark multiple tracks against each other.                                                       |
 | **Feature / Lab Source Code**        | **Colocated** | `<unit>/code/` or `src/<unit>/`                                                             | Keeps implementation isolated within its logical domain.                                                                      |
 | **Feature / Lab Unit Tests**         | **Colocated** | `<unit>/tests/` or `tests/<unit>/`                                                          | Keeps tests adjacent to code; enables targeted test execution without running unrelated tracks.                               |
-| **Feature / Lab Experiment Specs**   | **Colocated** | `<unit>/docs/experiments/` or `docs/experiments/<unit>/`                                    | Prevents high-volume experiment writeups from cluttering global folders.                                                      |
+| **Feature / Lab Experiments**        | **Colocated** | `<unit>/docs/exp/<exp_name>/` (`README.md`, `plots/`, `results/`)                           | Self-contained report, figures, and lightweight results per unit without cluttering global folders.                           |
 | **Feature / Lab Bug Post-Mortems**   | **Colocated** | `<unit>/docs/bugs/` or `docs/bugs/<unit>/`                                                  | Isolates defect history to the affected module or track.                                                                      |
 | **Feature / Lab Configurations**     | **Colocated** | `<unit>/configs/` or `configs/<unit>/`                                                      | Hyperparameters and data paths remain packaged with the code that consumes them.                                              |
-| **Runtime Artifacts (Runs/Weights)** | **Isolated**  | `experiments/runs/<ts>_<unit>_<run>/` or `<unit>/experiments/runs/`                         | Strictly gitignored (sentinel`.gitkeep` only). Never save weights in `src/` or repository root.                           |
+| **Runtime Artifacts (Runs/Weights)** | **Isolated**  | `docs/exp/<exp>/runs/` or `<unit>/docs/exp/<exp>/runs/` (or external `/data/...`)           | Strictly gitignored (`*.pt`, `*.pth`, `*.safetensors`, `*.npz`, `runs/`, `checkpoints/`, `tb_logs/`, `*.db`, `*.sqlite`).      |
 
 ---
 
@@ -167,7 +164,7 @@ flowchart TD
 2. **The Colocation Principle ("Keep Together What Changes Together"):**
 
    - Do NOT scatter a feature's artifacts across 5 unrelated global folders if the project is organized into tracks.
-   - If creating an experiment for `lab2_cifar10`, place its experiment spec in `labs/lab2/docs/experiments/` (or `docs/experiments/lab2/`), its test in `tests/lab2/`, and its config in `configs/lab2/`.
+   - If creating an experiment for `lab2_cifar10`, place its self-contained folder in `labs/lab2/docs/exp/<exp_name>/`, its test in `labs/lab2/tests/`, and its config in `labs/lab2/configs/`.
 3. **The Global Discoverability Rule:**
 
    - Any colocated track, phase, or milestone MUST be indexed in the system design roadmap (`docs/DESIGN.md`) and referenced in the master documentation index (`docs/README.md`).
@@ -179,10 +176,10 @@ flowchart TD
 
 1. **Clean Root Protection:**
    - Generated model weights, training checkpoints, logs, and metrics must NEVER be saved to the repository root or flat inside `src/`.
-   - All runtime execution outputs MUST resolve to `experiments/runs/<ts>_<run_name>/` (or unit-local `runs/`).
+   - All runtime execution outputs MUST resolve to `docs/exp/<exp>/runs/<ts>_<run_name>/` (or unit-local `<unit>/docs/exp/<exp>/runs/` or external data storage).
 2. **Version Control Protection (`.gitignore`):**
-   - All runtime runs (`**/runs/*`), checkpoints (`*.pt`, `*.bin`, `*.safetensors`), processed data, and caches must be ignored in `.gitignore`.
-   - Sentinel `.gitkeep` files must be committed to ensure runtime directory hierarchies exist on fresh checkouts.
+   - All runtime runs (`**/docs/exp/**/runs/`), checkpoints (`**/docs/exp/**/checkpoints/`, `*.pt`, `*.pth`, `*.safetensors`), caches (`*.npz`), `tb_logs/`, `*.db`, `*.sqlite`, and processed data must be ignored in `.gitignore`.
+   - Track only `README.md`, `plots/`, and lightweight `results/` (JSON/CSV summaries).
 
 ---
 

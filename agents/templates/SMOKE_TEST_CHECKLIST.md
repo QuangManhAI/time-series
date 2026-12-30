@@ -16,7 +16,7 @@
 - **Model Builders:** Forward pass a single batch of dummy inputs (`x = torch.randn(2, C, H, W)`). Assert logits shape matches `(2, num_classes)`.
 - **Training Scripts:** Execute CLI with `--smoke` or `--epochs 1` on tiny batch size. Verify:
   - Checkpoint files (`<run>_best.pt`, `<run>_last.pt`) are created on disk.
-  - Run log and JSONL metrics are generated in `experiments/runs/<ts>_<run_name>/`.
+  - Run log and JSONL metrics are generated in `docs/exp/<exp>/runs/<ts>_<run_name>/` (gitignored).
   - Loss is finite (not NaN or Inf).
   - Finishes in under ~60 seconds.
 - **Evaluation Scripts:** Run inference on small held-out batch. Verify confusion matrix, metric dict, and plots write properly without Tkinter or GUI dependency errors.

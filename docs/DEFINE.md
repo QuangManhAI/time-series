@@ -44,7 +44,7 @@
 - **Required Deliverables:**
   - Medallion data pipelines (`data/bronze/` → `data/silver/` → `data/gold/`).
   - Modular, self-contained runnable Python scripts per lab (`labs/lab*/src/`).
-  - Reproducible diagnostic/forecast plots and 5W1H metrics (`labs/lab*/experiments/<exp>/`).
+  - Reproducible diagnostic/forecast plots and 5W1H metrics (`labs/lab*/docs/exp/<exp>/`).
   - Written answers to all lab analysis and end-of-chapter review questions.
   - Per-contributor AI usage logs (`docs/AI-Human-logs/<member>.md`).
 
@@ -56,7 +56,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Input (Bronze)** | Raw Time Series Datasets | `.csv`, `.parquet`, `.h5` | `data/bronze/` | `AirPassengers.csv`, `Daily-Min-Temperatures.csv`, `AEP_hourly.csv`, UCI Electricity Load + Weather, `METR-LA` |
 | **Intermediate (Silver / Gold)** | Cleaned & Feature-Engineered Series | `.parquet` / `.csv` / `.npz` | `data/silver/`, `data/gold/` | UTC/ISO resampled hourly table; 24h lag windows & train-fit scaled splits |
-| **Output** | Trained Models, Logs, Plots, Metrics | `.pt`, `.json`, `.jsonl`, `.png`, `.md` | `labs/lab*/experiments/<exp>/` | `RMSE`, `MAE`, `MAPE`, `SMAPE`, `MASE`, ACF/PACF, decomposition & forecast plots |
+| **Output** | Trained Models, Logs, Plots, Metrics | `.pt`, `.json`, `.jsonl`, `.png`, `.md` | `labs/lab*/docs/exp/<exp>/` | `RMSE`, `MAE`, `MAPE`, `SMAPE`, `MASE`, ACF/PACF, decomposition & forecast plots |
 
 ---
 

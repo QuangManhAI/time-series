@@ -72,7 +72,7 @@ def set_seed(seed: int = 42) -> None:
 ## 4. Training Telemetry & Monitoring
 
 - Training loops should integrate real-time logging (e.g. TensorBoard or structured JSONL history).
-- Log directories must be nested under `experiments/runs/<ts>_<run_name>/`.
+- Log directories must be nested under `docs/exp/<exp>/runs/<ts>_<run_name>/` (gitignored).
 - Evaluation must explicitly disable gradient computation (`@torch.no_grad()` or `with torch.no_grad():`) and set models to `.eval()`.
 
 ---
