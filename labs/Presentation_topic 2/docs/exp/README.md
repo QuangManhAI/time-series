@@ -1,4 +1,4 @@
-# Presentation_topic 2 — Unified Experiment Hub (`docs/exp/`)
+﻿# Presentation_topic 2 — Unified Experiment Hub (`docs/exp/`)
 
 - **Motivation/Background**: Colocates every experiment report, plot, and lightweight result inside a single self-contained folder under `labs/Presentation_topic 2/docs/exp/<exp_name>/`.
 - **Purpose**: Provide a single index of all experiments in `Presentation_topic 2`.
@@ -14,4 +14,4 @@
 
 | Experiment | Summary | Status |
 | :--- | :--- | :--- |
-| [example/](example/README.md) | Reference folder skeleton for unified experiment tracking | Template |
+| [sales_daily/](sales_daily/) | Lab experiment outputs (plots & lightweight results) | Active |

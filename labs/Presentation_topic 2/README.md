@@ -1,4 +1,4 @@
-# Presentation topic 2 — Các phương pháp dự báo thống kê: Từ Naive đến ARIMA và SARIMA
+﻿# Presentation topic 2 — Các phương pháp dự báo thống kê: Từ Naive đến ARIMA và SARIMA
 
 Slide trình chiếu dạng HTML: một file tự chứa (biểu đồ PNG và font nhúng sẵn, mở offline được). Toàn bộ dữ liệu là doanh số thật của một cửa hàng; mọi biểu đồ sinh bằng matplotlib.
 
@@ -7,7 +7,7 @@ Slide trình chiếu dạng HTML: một file tự chứa (biểu đồ PNG và f
 
 | Phần | Dữ liệu | Code | Kết quả |
 | :--- | :--- | :--- | :--- |
-| Backtest (6 phương pháp thống kê + XGBoost) | `data/tpc-data/DSR_- 08.2026.xlsx`, tab `Sales data` (nội bộ, gitignored) | `src/sales_forecast.py`, `notebooks/01_sales_forecasting.ipynb` (5 mục theo CRISP-DM: Business Understanding, Data Understanding, Data Preparation, Modeling, Evaluation; độ quan trọng đặc trưng, thử bỏ biến ngày lễ) | `experiments/sales_daily/results/` (`backtest.json`, `eda.json`; chỉ số, không có VND) |
+| Backtest (6 phương pháp thống kê + XGBoost) | `data/tpc-data/DSR_- 08.2026.xlsx`, tab `Sales data` (nội bộ, gitignored) | `src/sales_forecast.py`, `notebooks/01_sales_forecasting.ipynb` (5 mục theo CRISP-DM: Business Understanding, Data Understanding, Data Preparation, Modeling, Evaluation; độ quan trọng đặc trưng, thử bỏ biến ngày lễ) | `docs/exp/sales_daily/results/` (`backtest.json`, `eda.json`; chỉ số, không có VND) |
 | Biểu đồ | output của notebook | `build_slides.py` lấy ảnh PNG từ các cell trong `notebooks/01_sales_forecasting.ipynb` có metadata `slide_figs` (phải chạy notebook trước) | `slides/figures/*.png` (chỉ số, không có VND) |
 | Slide | `backtest.json` + `eda.json` + `slides/figures/` | `src/build_slides.py` + `slides/template.html` | `slides/index.html` |
 

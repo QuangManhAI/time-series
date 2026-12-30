@@ -1,4 +1,4 @@
-"""Render slides/index.html from slides/template.html, the matplotlib figures and the sales results.
+﻿"""Render slides/index.html from slides/template.html, the matplotlib figures and the sales results.
 
 Run, in order:
     .venv/bin/python "labs/Presentation_topic 2/src/sales_forecast.py"   # backtest -> backtest.json
@@ -35,7 +35,7 @@ import re
 from pathlib import Path
 
 LAB_DIR = Path(__file__).resolve().parents[1]
-SALES = LAB_DIR / "experiments" / "sales_daily" / "results" / "backtest.json"
+SALES = LAB_DIR / "docs" / "exp" / "sales_daily" / "results" / "backtest.json"
 TEMPLATE = LAB_DIR / "slides" / "template.html"
 OUTPUT = LAB_DIR / "slides" / "index.html"
 FIG_DIR = LAB_DIR / "slides" / "figures"

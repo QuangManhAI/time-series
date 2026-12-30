@@ -1,4 +1,4 @@
-# Product
+﻿# Product
 
 <!-- impeccable:product-schema 1 -->
 
@@ -35,7 +35,7 @@ This repository holds coursework for a Time Series Analysis & Forecasting course
 ## Evidence on Hand
 
 - Daily sales of one store (`data/tpc-data/`, internal, gitignored), shown only as an index (2025 mean day = 100).
-- Backtest results in `labs/Presentation_topic 2/experiments/sales_daily/results/`; charts drawn with matplotlib by `src/make_figures.py`.
+- Backtest results in `labs/Presentation_topic 2/docs/exp/sales_daily/results/`; charts drawn with matplotlib by `src/make_figures.py`.
 - No presenter names, dates or group name given: keep them as bracketed placeholders.
 
 ## Product Principles

@@ -1,4 +1,4 @@
-"""Smoke tests: verify the project skeleton imports, Medallion data layout, multi-track labs, and governance isolation."""
+﻿"""Smoke tests: verify the project skeleton imports, Medallion data layout, multi-track labs, and governance isolation."""
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -81,8 +81,6 @@ def test_multi_track_labs_layout():
             "docs/progress",
             "docs/exp",
             "docs/bugs",
-            "docs/exp/example/results",
-            "docs/exp/example/plots",
         ):
             assert (lab_dir / sub).is_dir(), f"missing lab dir: {lab}/{sub}"
 

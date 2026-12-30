@@ -1,4 +1,4 @@
-# lab3_ml_forecasting — Unified Experiment Hub (`docs/exp/`)
+﻿# lab3_ml_forecasting — Unified Experiment Hub (`docs/exp/`)
 
 - **Motivation/Background**: Colocates every experiment report, plot, and lightweight result inside a single self-contained folder under `labs/lab3_ml_forecasting/docs/exp/<exp_name>/`.
 - **Purpose**: Provide a single index of all experiments in `lab3_ml_forecasting`.
@@ -14,4 +14,3 @@
 
 | Experiment | Summary | Status |
 | :--- | :--- | :--- |
-| [example/](example/README.md) | Reference folder skeleton for unified experiment tracking | Template |
