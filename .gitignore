@@ -31,6 +31,7 @@ build/
 **/docs/exp/**/runs/
 **/docs/exp/**/checkpoints/
 **/docs/exp/**/tb_logs/
+**/docs/exp/**/tensorboard/
 **/docs/exp/**/*.db
 **/docs/exp/**/*.sqlite
 

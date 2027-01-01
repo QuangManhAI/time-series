@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 policy (scripts vs notebooks, automatic persistence); §2 directory structure; §3 checkpoint file format; §4 naming rules; §5 resume procedure; §6 metrics storage & compression; §7 log levels & real-time monitoring; §8 acceptance checklist; Appendix A (optional) project-specific example.
 - **References**: `torch.save`/`torch.load (weights_only=True)`, `src/utils/run_logger.py`, `src/training/train_model.py`, `numpy`, `gzip` (stdlib), `src/utils/checkpoint_utils.py`.
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-09-06T20:55:00+07:00
+- **Last Updated**: 2027-01-01T08:40:00+07:00
 
 ---
 
@@ -43,33 +43,43 @@
 
 ## 2. Directory Structure
 
-```
-<project>/docs/exp/<experiment>/       # one self-contained folder per experiment; see docs/exp/example/
-├── README.md                          # Experiment report (hypothesis, setup, 5W1H results & analysis)
-├── plots/                             # Tracked figures (.png/.svg)
-├── results/                           # Consolidated lightweight JSON/CSV outputs + 5W1H README.md
-│   └── README.md                      # index: every artifact, described (5W1H)
-├── runs/                              # gitignored: one directory per run (all run state lives here)
-│   ├── <YYYYmmdd_HHMMSS>_<run_name>/  # e.g. 20260810_091530_<run_name>
-│   │   ├── checkpoints/
-│   │   │   ├── <run_name>_best.pt     # best tracked-metric state
-│   │   │   └── <run_name>_last.pt     # every-epoch state (resume source)
-│   │   ├── logs/
-│   │   │   └── <run_name>.log         # timestamped log (+ .1.log.gz rotation)
-│   │   ├── metrics/
-│   │   │   ├── <run_name>_config.json     # config + 5W1H description + outputs list
-│   │   │   └── <run_name>_history.jsonl   # one JSON line per epoch
-│   │   └── tensorboard/               # optional TensorBoard event files
-│   └── registry.json                  # run_name -> latest run dir (artifact loading)
-└── checkpoints/                       # gitignored: LEGACY flat location (read-only fallback)
+Keep lightweight run logs, configs, and per-epoch history **git-tracked in-repo** inside `docs/exp/<track>/<experiment>/logs/`, and store heavy checkpoints, TensorBoard event files, and debug media **off-repo** on `<data_mount>/<project>/`:
+
+```text
+# In-repo (git-tracked lightweight experiment record)
+docs/exp/<track>/<experiment>/
+├── README.md                          # Experiment report (7-field header, Pass/Fail gate, ↑/↓ metrics)
+├── logs/                              # Lightweight, git-tracked run logs & telemetry (auto-rotated >20 MB)
+│   ├── <run_name>_train.log           # Full timestamped training log (GPU/env, batch/epoch summaries, warnings)
+│   ├── <run_name>_eval.log            # Calibration (T, τ) & blind eval log (or combined <run_name>.log)
+│   ├── <run_name>_config.json         # Frozen hyperparameters, data paths, seed, git commit, outputs list
+│   ├── <run_name>_history.jsonl       # Append-only per-epoch JSONL metrics (crash-safe)
+│   └── registry.json                  # Optional: run_name -> latest off-repo run/checkpoint path
+├── plots/
+│   ├── diagrams/                      # Interactive HTML-only Archify diagrams (overview_pipeline.html, data_pipeline.html)
+│   └── benchmarks/                    # Visually verified PNG comparison & diagnostic charts
+└── results/
+    ├── <exp>_metrics.json             # Final consolidated metrics & Pass/Fail gate (script-written)
+    ├── <exp>_scores.npz               # (gitignored) raw video/frame score arrays
+    └── README.md                      # Optional index: consolidated artifacts (5W1H)
+
+# Off-repo heavy storage (configured data mount — NEVER committed to git)
+<data_mount>/<project>/
+├── exp_checkpoints/<experiment>/
+│   ├── <run_name>_best.pt             # Best tracked-metric full-state checkpoint
+│   └── <run_name>_last.pt             # Every-epoch full-state checkpoint (resume source)
+└── exp_runs/<experiment>/<YYYYmmdd_HHMMSS>_<run_name>/
+    ├── tensorboard/                   # Optional TensorBoard event files (--tb)
+    └── debug_media/                   # Optional debug videos / intermediate dumps
 ```
 
-- The **run directory is created once by `RunLogger`**; every artifact of a run
-  lives inside it, written by the run itself.
+- Every artifact is written automatically by the script entry point itself;
+  `docs/exp/<track>/<experiment>/logs/` stays lightweight and git-tracked while
+  heavy binaries stay strictly off-repo under `<data_mount>/<project>/`.
 - `results/` holds **consolidated cross-run outputs that scripts produce** (e.g.
-  combined histories, evaluation summaries, NPZ feature caches). Notebooks may
-  *read* them for analysis; they never *write* logs, histories, or checkpoints
-  back into `runs/` or `results/`.
+  final metrics JSON, CSV tables, and gitignored NPZ score arrays). Notebooks
+  may *read* them for analysis; they never *write* logs, histories, or
+  checkpoints back into `logs/`, `results/`, or `<data_mount>/`.
 
 ## 3. Checkpoint File Format
 
@@ -93,12 +103,13 @@ Rationale: model+optimizer+scheduler+RNG+history together guarantee an **exact**
 
 ## 4. Naming Rules
 
-- Run directories: `<YYYYmmdd_HHMMSS>_<run_name>` (timestamp prefix keeps runs sortable).
-- Checkpoints: `<run_name>_best.pt` (best tracked metric) and `<run_name>_last.pt` (every epoch, resume source).
-- Log file: `<run_name>.log` in the run's `logs/`; rotated archives `<run_name>.<n>.log.gz`.
-- Config: `<run_name>_config.json`; history: `<run_name>_history.jsonl` (in `metrics/`).
+- Off-repo run directories: `<data_mount>/<project>/exp_runs/<experiment>/<YYYYmmdd_HHMMSS>_<run_name>/` (timestamp prefix keeps runs sortable).
+- Checkpoints (off-repo): `<data_mount>/<project>/exp_checkpoints/<experiment>/<run_name>_best.pt` (best tracked metric) and `<run_name>_last.pt` (every epoch, resume source).
+- Log files (in-repo, git-tracked): `<run_name>_train.log` and `<run_name>_eval.log` (or combined `<run_name>.log`) inside `docs/exp/<track>/<experiment>/logs/`; rotated archives `<run_name>_train.<n>.log.gz`.
+- Config & history (in-repo, git-tracked): `<run_name>_config.json` and `<run_name>_history.jsonl` inside `docs/exp/<track>/<experiment>/logs/`.
+- Optional registry (in-repo): `docs/exp/<track>/<experiment>/logs/registry.json` mapping `<run_name>` to the latest off-repo run/checkpoint path.
 - `<run_name>` must be filesystem-safe: `[A-Za-z0-9_-]` (other chars → `_`).
-- Consolidated artifacts in `results/`: lowercase `snake_case`, verb-first (e.g. `training_history.json`).
+- Consolidated artifacts in `results/`: lowercase `snake_case`, verb-first (e.g. `<exp>_metrics.json`, `<exp>_scores.npz`).
 
 ## 5. Resume Procedure
 
@@ -124,47 +135,49 @@ Interruption safety: `_last.pt` is written **after every epoch**, so at most one
 ## 6. Metrics Storage & Compression
 
 - **Automatic persistence is mandatory**: at the end of a successful (or
-  interrupted-but-checkpointed) run, `docs/exp/<experiment>/runs/<ts>_<run>/` must already
-  contain the config, the JSONL history, the log file, and both checkpoints —
-  produced by the run itself, with no notebook step.
-- Per-epoch metrics append as one JSON line to `<run_name>_history.jsonl` (append-only, cheap, crash-safe).
-- Large derived arrays (probability matrices, features) are written automatically by the run as **compressed NPZ** (`np.savez_compressed`) — gitignored under `docs/exp/<experiment>/` or stored externally as declared in its config.
-- Log files auto-rotate: when a `.log` exceeds **20 MB** it is gzip-archived (`<run_name>.<n>.log.gz`, keep 3 archives) and truncated.
+  interrupted-but-checkpointed) run, `docs/exp/<track>/<experiment>/logs/` must
+  already contain the frozen config, the JSONL history, and the train/eval log
+  file(s), while `<data_mount>/<project>/exp_checkpoints/<experiment>/` holds
+  both `_best.pt` and `_last.pt` — produced by the run itself, with no notebook step.
+- Per-epoch metrics append as one JSON line to `docs/exp/<track>/<experiment>/logs/<run_name>_history.jsonl` (append-only, cheap, crash-safe).
+- Large derived arrays (probability matrices, raw video/frame score caches) are written automatically by the run as **compressed NPZ** (`np.savez_compressed`) — gitignored under `docs/exp/<track>/<experiment>/results/<exp>_scores.npz` or stored off-repo under `<data_mount>/<project>/exp_runs/<experiment>/`.
+- Log files auto-rotate: when a `.log` exceeds **20 MB** it is gzip-archived (`<run_name>_train.<n>.log.gz`, keep 3 archives) and truncated so `logs/` stays safe to commit in Git.
 - Rule of thumb: one JSON/JSONL file per *logical unit* (run history, config, consolidated results); never one file per epoch.
 - Old consolidated artifacts under `results/` may be gzip-archived (`.json.gz`) when > 10 MB; keep the `results/README.md` index current.
 
 ## 7. Log Levels & Real-Time Monitoring
 
-- Every run writes to: console (live progress line: epoch, batch, loss, acc, lr, ETA), `<run_name>.log`, and `metrics/`.
+- Every run writes to: console (live progress line: epoch, batch, loss, acc, lr, ETA) and git-tracked `docs/exp/<track>/<experiment>/logs/` (`_train.log`, `_eval.log`, `_config.json`, `_history.jsonl`).
 - Real-time monitoring options:
   - **Lightweight (always on, zero dependencies)**: `RunLogger.progress()` single-line updates + `epoch_summary()` per epoch.
-  - **TensorBoard (optional)**: an opt-in `--tb` flag enables `SummaryWriter` per run (`runs/<ts>_<run>/tensorboard`); view with `tensorboard --logdir docs/exp/<experiment>/runs`.
+  - **TensorBoard (optional)**: an opt-in `--tb` flag enables `SummaryWriter` per run off-repo under `<data_mount>/<project>/exp_runs/<experiment>/<YYYYmmdd_HHMMSS>_<run_name>/tensorboard/`; view with `tensorboard --logdir <data_mount>/<project>/exp_runs/<experiment>`.
 - Log lines are timestamped `[HH:MM:SS] [LEVEL] message`; levels: `INFO`, `TRAIN` (epoch summaries), `WARN`, `ERROR`.
 
 ## 8. Acceptance Checklist
 
 - [ ] Training/experiment launched from a script; notebook contains no training loop.
-- [ ] Every run produced `<run>_best.pt` + `<run>_last.pt` + log + config + history **automatically**.
+- [ ] Every run produced off-repo `<run>_best.pt` + `<run>_last.pt` (under `<data_mount>/<project>/exp_checkpoints/<experiment>/`) plus in-repo logs/config/history (under `docs/exp/<track>/<experiment>/logs/`) **automatically**.
 - [ ] The run's config declares its `outputs`; every declared output was persisted by the run itself.
 - [ ] `--resume` restores and continues (verified by re-running after interruption).
 - [ ] Checkpoint loads with `weights_only=True`.
-- [ ] Consolidated outputs are indexed in `results/README.md` with 5W1H context.
-- [ ] Registry updated: `docs/exp/<experiment>/runs/registry.json` points at the latest run dir.
+- [ ] Heavy artifacts (`*.pt`, `*.pth`, `*.safetensors`, `*.npz`, `tensorboard/`, `debug_media/`) are never committed to Git.
+- [ ] Consolidated outputs are indexed in `results/README.md` with 5W1H context and `↑`/`↓` metric directionality.
+- [ ] Optional registry updated: `docs/exp/<track>/<experiment>/logs/registry.json` points at the latest off-repo run/checkpoint path.
 
 ---
 
 ## Appendix A (optional) — Project-Specific Example
 
 > This appendix is a worked example for THIS project only. Fill in your own
-> script entry points, run names, and result directories. Do not copy feature
-> names from other projects into the core rules.
+> script entry points, data mount path, run names, and result directories. Do
+> not copy feature names from other projects into the core rules.
 
+- **Off-repo data mount (`<data_mount>/<project>/`)**: e.g., `/data/<project>/exp_checkpoints/<experiment>/` and `/data/<project>/exp_runs/<experiment>/`.
 - **Deliverable training script**: `python -m src.training.<feature>_train`
   (`--epochs`, `--seed`, `--resume`, `--force-resume`, `--tb`, `--smoke`).
-- **Meta-model scripts**: `python -m src.experiments.<experiment>_train` (if any).
+- **Experiment scripts**: `python -m src.experiments.<experiment>_train` (if any).
 - **Run names**: `<Model>-<variant>` (e.g. `<ModelA>-baseline`, `<ModelA>-finetune`).
-- **Consolidated outputs (script-written)**: `docs/exp/<experiment>/results/` — JSON
-  metrics, CSV tables, and config (`.npz`/`.pt` stay gitignored); index them in
-  `docs/exp/<experiment>/results/README.md` with 5W1H.
+- **In-repo logs (git-tracked)**: `docs/exp/<track>/<experiment>/logs/` (`_train.log`, `_eval.log`, `_config.json`, `_history.jsonl`, optional `registry.json`).
+- **Consolidated outputs (script-written)**: `docs/exp/<track>/<experiment>/results/` — `<exp>_metrics.json`, CSV tables (`.npz`/`.pt` stay gitignored); index them in `docs/exp/<track>/<experiment>/results/README.md` with 5W1H.
 - **Notebooks** (`notebooks/<analysis>.ipynb`) load these artifacts for
   analysis only.
